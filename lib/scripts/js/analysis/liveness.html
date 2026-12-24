@@ -1,0 +1,1899 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+<meta name="generator" content="pdoc 0.11.6" />
+<title>the refinery.lib.scripts.js.analysis.liveness documentation</title>
+<meta name="description" content="On a Mission to Refine Binaries" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/styles/tomorrow-night-bright.min.css" rel="stylesheet">
+<style>.flex{display:flex !important}body{background-color:#0D0D0D;color:#EEEEEE;font-size:16pt}@font-face{font-family:"FixedSysEx";src:local('Fixedsys Excelsior 3.01-L2'),local('Fixedsys Excelsior 3.01'),local('FixedSysEx'),url(../../../../FixedSysEx.ttf) format('truetype')}code,pre,body,html{font-family:FixedSysEx,monospace}b,strong{font-weight:normal}#content{padding:20px}#sidebar{padding:1vw;overflow:hidden}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #EEEEEE;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}hr{display:none}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:1em 0 .50em 0}h3{font-size:1.4em;margin:25px 0 10px 0}h4{margin:0;font-size:105%}a{color:#EE8080;text-decoration:none;transition:color .3s ease-in-out}a:hover{color:#EEEEEE}// .title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#BB4040}pre code{background:#000000;display:block;padding:1px 0px 4px 0px;line-height:100%}code{background:#000000;padding:1px 0px;overflow-wrap:break-word}h1 code{background:transparent}pre{background:#000000;border:0;border-top:1px solid #EEEEEE;border-bottom:1px solid #EEEEEE;margin:1em 0;padding:1ex;overflow-x:auto}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index ul{list-style-type:square;padding:0}// #index h4{font-weight:bold}#index h4 + ul{margin-bottom:.6em}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 10px}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#000000;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#0D0D0D}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#EEEEEE;border-left:5px solid #EEEEEE;padding-left:1em}.inheritance em{font-style:normal}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{overflow:visible}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1ch}img{max-width:100%}.admonition{padding:.1em .5em;margin-bottom:1em}.admonition.note,.admonition.info,.admonition.todo,.admonition.versionadded,.admonition.important,.admonition.tip,.admonition.hint{background:#054000}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#998800}.admonition.error,.admonition.danger,.admonition.caution{background:#300000}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%}#content{width:70%;max-width:100ch;padding:1vw}main{display:flex;flex-direction:row;justify-content:flex-end}.toc ul ul,#index ul{padding-left:1.5em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #EEEEEE;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>refinery.lib.scripts.js.analysis.liveness</code></h1>
+</header>
+<section id="section-intro">
+<p>Flow-sensitive live-variable analysis for JavaScript, computed over the per-function control-flow
+graphs and the resolved bindings of the <code><a title="refinery.lib.scripts.js.analysis.model.SemanticModel" href="model.html#refinery.lib.scripts.js.analysis.model.SemanticModel">SemanticModel</a></code>. For
+each program point it answers which local bindings are <em>live</em> — may still be read before being
+overwritten — and from that derives a <em>dead-store</em> query: a write whose value no execution can
+observe.</p>
+<p>This is the flow-sensitive layer of the analysis substrate. It sharpens the model's flow-insensitive
+<code><a title="refinery.lib.scripts.js.analysis.model.Binding.is_dead" href="model.html#refinery.lib.scripts.js.analysis.model.Binding.is_dead">Binding.is_dead</a></code> (a binding never read anywhere) into
+<code>is_dead_store</code> (this particular write is never read on any path). Where the model must keep a
+binding that is written, then read, then written again, the liveness solution sees that the first
+write is dead even though the binding is read elsewhere.</p>
+<p>Soundness is the governing concern, because a later pass removes the stores this layer reports: the
+analysis over-approximates liveness, so the reported dead stores are a <em>subset</em> of the truly dead ones.
+Two rules secure that direction. Intra-statement evaluation order is not modelled, so every read is
+treated as observing the value of any earlier write in the same statement, keeping such a write live. And
+a write counts as killing a binding only when it is unconditional and the statement completes normally;
+a conditional write, or one on a path that may throw before it runs (an exceptional edge out of a <code>try</code>),
+does not mask an earlier live store. Only a function's own, uncaptured <code>var</code>/<code>let</code> bindings are analysed
+— anything a closure or another scope might read is conservatively kept.</p>
+<p>Beyond the locals, the dataflow tracks a script-scope <code>var</code>, or a name no declaration binds, every
+read and store of which lies in the body of one function inside that function's graph
+(<code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.pseudo_local_owner" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.pseudo_local_owner">LivenessModel.pseudo_local_owner()</a></code>), so that <code><a title="refinery.lib.scripts.js.analysis.localization" href="localization.html">refinery.lib.scripts.js.analysis.localization</a></code> can
+ask where it is live there. The tracking is kept separate from <code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.is_dead_store" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.is_dead_store">LivenessModel.is_dead_store()</a></code>,
+which retains its strict function-local candidacy, so widening the dataflow never widens what
+counts as a removable dead store.</p>
+<p>A cache keeps the solve of the graph of each function across edits (<code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessState" href="#refinery.lib.scripts.js.analysis.liveness.LivenessState">LivenessState</a></code>,
+<code><a title="refinery.lib.scripts.js.analysis.liveness.update_liveness" href="#refinery.lib.scripts.js.analysis.liveness.update_liveness">update_liveness()</a></code>) until an edit reaches what solving it read: the graph, what it read of a binding,
+or the names in the code of the function, which the model looks up again where a declaration around
+them changes. A round of a pass after an edit then solves the graphs the edit reached, not every
+graph of the program. The graphs of the script and of fields track no binding and are never solved.</p>
+<p>The public surface — <code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.live_in" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.live_in">LivenessModel.live_in()</a></code>, <code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.live_out" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.live_out">LivenessModel.live_out()</a></code>,
+<code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.live_around" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.live_around">LivenessModel.live_around()</a></code>, <code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.node_of" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.node_of">LivenessModel.node_of()</a></code>, <code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.is_dead_store" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.is_dead_store">LivenessModel.is_dead_store()</a></code>,
+<code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.dead_stores" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.dead_stores">LivenessModel.dead_stores()</a></code>, <code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.is_dead_on_entry" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.is_dead_on_entry">LivenessModel.is_dead_on_entry()</a></code>, <code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.pseudo_local_owner" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.pseudo_local_owner">LivenessModel.pseudo_local_owner()</a></code>,
+<code><a title="refinery.lib.scripts.js.analysis.liveness.build_liveness" href="#refinery.lib.scripts.js.analysis.liveness.build_liveness">build_liveness()</a></code> — is keyed to AST node identity, matching the contract of the model and effect
+layers.</p>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L1-L718" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">&#34;&#34;&#34;
+Flow-sensitive live-variable analysis for JavaScript, computed over the per-function control-flow
+graphs and the resolved bindings of the `refinery.lib.scripts.js.analysis.model.SemanticModel`. For
+each program point it answers which local bindings are *live* — may still be read before being
+overwritten — and from that derives a *dead-store* query: a write whose value no execution can
+observe.
+
+This is the flow-sensitive layer of the analysis substrate. It sharpens the model&#39;s flow-insensitive
+`refinery.lib.scripts.js.analysis.model.Binding.is_dead` (a binding never read anywhere) into
+`is_dead_store` (this particular write is never read on any path). Where the model must keep a
+binding that is written, then read, then written again, the liveness solution sees that the first
+write is dead even though the binding is read elsewhere.
+
+Soundness is the governing concern, because a later pass removes the stores this layer reports: the
+analysis over-approximates liveness, so the reported dead stores are a *subset* of the truly dead ones.
+Two rules secure that direction. Intra-statement evaluation order is not modelled, so every read is
+treated as observing the value of any earlier write in the same statement, keeping such a write live. And
+a write counts as killing a binding only when it is unconditional and the statement completes normally;
+a conditional write, or one on a path that may throw before it runs (an exceptional edge out of a `try`),
+does not mask an earlier live store. Only a function&#39;s own, uncaptured `var`/`let` bindings are analysed
+— anything a closure or another scope might read is conservatively kept.
+
+Beyond the locals, the dataflow tracks a script-scope `var`, or a name no declaration binds, every
+read and store of which lies in the body of one function inside that function&#39;s graph
+(`LivenessModel.pseudo_local_owner`), so that `refinery.lib.scripts.js.analysis.localization` can
+ask where it is live there. The tracking is kept separate from `LivenessModel.is_dead_store`,
+which retains its strict function-local candidacy, so widening the dataflow never widens what
+counts as a removable dead store.
+
+A cache keeps the solve of the graph of each function across edits (`LivenessState`,
+`update_liveness`) until an edit reaches what solving it read: the graph, what it read of a binding,
+or the names in the code of the function, which the model looks up again where a declaration around
+them changes. A round of a pass after an edit then solves the graphs the edit reached, not every
+graph of the program. The graphs of the script and of fields track no binding and are never solved.
+
+The public surface — `LivenessModel.live_in`, `LivenessModel.live_out`,
+`LivenessModel.live_around`, `LivenessModel.node_of`, `LivenessModel.is_dead_store`,
+`LivenessModel.dead_stores`, `LivenessModel.is_dead_on_entry`, `LivenessModel.pseudo_local_owner`,
+`build_liveness` — is keyed to AST node identity, matching the contract of the model and effect
+layers.
+&#34;&#34;&#34;
+from __future__ import annotations
+
+import functools
+import typing
+import weakref
+
+from dataclasses import dataclass, field
+from typing import Iterator, NamedTuple
+
+from refinery.lib.scripts import Node, tree_version
+from refinery.lib.scripts.analysis.liveness import solve_liveness
+from refinery.lib.scripts.js.analysis.cfg import (
+    CfgNode,
+    ControlFlowGraph,
+    JsControlFlowModel,
+    build_control_flow_model,
+    report_of,
+)
+from refinery.lib.scripts.js.analysis.changes import (
+    FlowChange,
+    ModelChange,
+    RecordChange,
+    ReportChain,
+    Standing,
+)
+from refinery.lib.scripts.js.analysis.evaluation import (
+    evaluated_later,
+    evaluated_whenever_completed,
+    owns_a_run,
+)
+from refinery.lib.scripts.js.analysis.model import (
+    Binding,
+    BindingKind,
+    Role,
+    Scope,
+    ScopeKind,
+    SemanticModel,
+    _governing_target,
+    is_use_position,
+    reference_role,
+)
+from refinery.lib.scripts.js.analysis.reach import Holder, KeptAnswers, NoteIndex, reached
+from refinery.lib.scripts.js.analysis.reads import (
+    ReadKind,
+    ReadNotes,
+    computing,
+    read_path,
+)
+from refinery.lib.scripts.js.analysis.records import BindingRecords, build_records
+from refinery.lib.scripts.js.model import (
+    FUNCTION_NODES,
+    JsAssignmentExpression,
+    JsIdentifier,
+    JsVariableDeclarator,
+)
+from refinery.lib.scripts.modelcache import ChangeSet
+
+if typing.TYPE_CHECKING:
+    from refinery.lib.scripts.js.analysis.cache import ModelCache
+
+_CANDIDATE_KINDS = (BindingKind.VAR, BindingKind.LET)
+
+_PSEUDO_LOCAL_KINDS = (BindingKind.VAR, BindingKind.IMPLICIT_GLOBAL)
+&#34;&#34;&#34;
+The kinds of a script-scope binding the dataflow tracks inside the one function using it: a `var`
+the file declares at its top, and a name no declaration binds, which a store makes a global.
+&#34;&#34;&#34;
+
+
+class _Found(NamedTuple):
+    &#34;&#34;&#34;
+    What solving one graph found of each binding it met, kept for the rest of that solve: whether
+    it is a local of the function the graph sees every store of (*local*,
+    `LivenessModel._trackable`), and whether the graph tracks it at all (*tracked*,
+    `LivenessModel._analysable`). A binding referenced many times in a graph is judged once.
+    &#34;&#34;&#34;
+    local: dict[Binding, bool]
+    tracked: dict[Binding, bool]
+
+
+_READS: frozenset[type[ReportChain]] = frozenset({ModelChange, RecordChange, FlowChange})
+&#34;&#34;&#34;
+The states whose reports a liveness kept across edits reads (`LivenessState.standing`): the
+semantic model, the records of its bindings and the graphs.
+&#34;&#34;&#34;
+
+
+def tracks_bindings(owner: Node) -&gt; bool:
+    &#34;&#34;&#34;
+    Whether the graph of *owner* can track a binding, which only the graph of a function can: a
+    local it tracks is one of the function whose body scope is a function&#39;s
+    (`LivenessModel._trackable`), and the one function holding every reference of a script-scope
+    name is a function (`LivenessModel.pseudo_local_owner`). The scope of the script and the scope
+    a field runs in are no function&#39;s, so every live set of their graphs is empty.
+    &#34;&#34;&#34;
+    return isinstance(owner, FUNCTION_NODES)
+
+
+class Solve(NamedTuple):
+    &#34;&#34;&#34;
+    The solve of the graph of one function: the graph solved, and the bindings live on entry to
+    and on exit from each of its nodes, by the identity of the node.
+    &#34;&#34;&#34;
+    graph: ControlFlowGraph
+    live_in: dict[int, frozenset[Binding]]
+    live_out: dict[int, frozenset[Binding]]
+
+
+def _no_cache() -&gt; ModelCache | None:
+    return None
+
+
+@dataclass(eq=False)
+class LivenessState:
+    &#34;&#34;&#34;
+    What liveness keeps across edits (`refinery.lib.scripts.modelcache.KeptSlot`): the solve of
+    every graph solved so far, kept with the notes of what solving it read (*solved*); the notes,
+    indexed by what they name (*index*); the owners of the graphs that track a binding
+    (`tracks_bindings`) and are not solved yet (*due*); where the state stands in the reports of
+    the semantic model, of the records and of the graphs (*standing*); and the cache that built the
+    state or last brought it up to date, held weakly (*cache*), over whose models the reuse check
+    solves a state built from scratch (`liveness_states_agree`).
+    &#34;&#34;&#34;
+    due: set[Node]
+    standing: Standing | None = None
+    cache: typing.Callable[[], ModelCache | None] = _no_cache
+    index: NoteIndex = field(default_factory=NoteIndex)
+    solved: KeptAnswers[Solve] = field(init=False)
+
+    def __post_init__(self):
+        self.solved = KeptAnswers(self.index, Holder.PART)
+
+    def forget(self, owner: Node) -&gt; None:
+        &#34;&#34;&#34;
+        Forget the solve of the graph of *owner* and its notes, so that the graph is due again.
+        &#34;&#34;&#34;
+        if self.solved.forget(owner) is not None:
+            self.due.add(owner)
+
+
+class LivenessModel:
+    &#34;&#34;&#34;
+    Flow-sensitive live-variable sets and dead-store verdicts for one script, built over a
+    `refinery.lib.scripts.js.analysis.model.SemanticModel`. Query a control-flow node&#39;s live sets
+    with `live_in` and `live_out`, find the node standing for an AST element with `node_of`, and ask
+    whether a write is dead with `is_dead_store`. Build through `build_liveness`.
+
+    The graph of a function is solved at the first question about it; the graphs of the script
+    and of fields track no binding (`tracks_bindings`) and are never solved. Each solve is kept
+    with the notes of what it read (`refinery.lib.scripts.js.analysis.reads.NotedAnswers`): the
+    graph, what each binding it tracks is, the one function holding every reference of each
+    script-scope name it tracks, and the code of its function, whose names it resolves. A model
+    held across edits has every function&#39;s graph solved before the first one (`solve_every_graph`).
+    The solves are kept in *state*, which a cache keeps across edits (`update_liveness`); a model
+    built without one starts from none. The model answers for the version of the tree the models it
+    reads describe (*version*, by default the version the tree stands at): a solve asked once the
+    tree moved past that version is refused, as the graph and the tree no longer agree.
+    &#34;&#34;&#34;
+
+    def __init__(
+        self,
+        model: SemanticModel,
+        control_flow: JsControlFlowModel | None = None,
+        records: BindingRecords | None = None,
+        version: int | None = None,
+        state: LivenessState | None = None,
+    ):
+        self.model = model
+        self._flow = control_flow if control_flow is not None else build_control_flow_model(model.root)
+        self._records = records if records is not None else BindingRecords(build_records(model))
+        self._version = tree_version(model.root) if version is None else version
+        self._state = LivenessState(_functions(self._flow)) if state is None else state
+
+    def solve_every_graph(self) -&gt; None:
+        &#34;&#34;&#34;
+        Solve the graph of every function not solved yet, as the tree stands at the version the
+        models describe.
+        &#34;&#34;&#34;
+        for owner in list(self._state.due):
+            self._solving(owner)
+
+    def live_in(self, node: CfgNode) -&gt; frozenset[Binding]:
+        &#34;&#34;&#34;
+        The bindings live on entry to *node* — those that may be read before being overwritten on some
+        path that begins at *node*.
+        &#34;&#34;&#34;
+        if (solve := self._solve_of(node.graph)) is None:
+            return frozenset()
+        return solve.live_in.get(id(node), frozenset())
+
+    def live_out(self, node: CfgNode) -&gt; frozenset[Binding]:
+        &#34;&#34;&#34;
+        The bindings live on exit from *node* — those that may be read on some path that leaves it,
+        including the path taken if *node* throws.
+        &#34;&#34;&#34;
+        if (solve := self._solve_of(node.graph)) is None:
+            return frozenset()
+        return solve.live_out.get(id(node), frozenset())
+
+    def _solve_of(self, graph: ControlFlowGraph) -&gt; Solve | None:
+        &#34;&#34;&#34;
+        The solve of *graph*, or `None` where it tracks no binding (`tracks_bindings`). The solve
+        kept for its owner is refused where it is not of *graph*: an update that kept it missed
+        the graph built again.
+        &#34;&#34;&#34;
+        owner = graph.owner
+        if not tracks_bindings(owner):
+            return None
+        solve = self._solving(owner)
+        if solve.graph is not graph:
+            raise RuntimeError(&#39;liveness kept the solve of another graph of the same function&#39;)
+        return solve
+
+    def _solving(self, owner: Node) -&gt; Solve:
+        &#34;&#34;&#34;
+        The solve of the graph of *owner*, a function, made at the first question about it; the
+        notes of what solving it read are handed on at every question. The notes of a new solve
+        are kept as a result kept across edits holds them
+        (`refinery.lib.scripts.js.analysis.reads.settle_every_standing`) and indexed by what they
+        name.
+        &#34;&#34;&#34;
+        state = self._state
+        return state.solved.answer(
+            owner,
+            functools.partial(self._computed, owner),
+            self.model.unit_of,
+            lambda _: state.due.discard(owner),
+        )
+
+    def _computed(self, owner: Node, notes: ReadNotes) -&gt; Solve:
+        &#34;&#34;&#34;
+        Solve the graph of *owner* as the result of its unit, noting in *notes* what solving it
+        reads: with the graph and what it reads of the bindings, the code of every unit the
+        graph holds the code of (`_units_run_with`), whose names it resolves and which the model
+        looks up again where a declaration around them changes. A solve asked once the tree moved
+        past the version the models describe is refused before it reads anything.
+        &#34;&#34;&#34;
+        if tree_version(self.model.root) != self._version:
+            raise RuntimeError(&#39;liveness is asked to solve a graph after the tree moved past the version its models describe&#39;)
+        with computing(self.model, owner, notes):
+            for unit in self._units_run_with(owner):
+                notes.looked_at(unit)
+            return self._solve(owner)
+
+    def _units_run_with(self, owner: Node) -&gt; list[Node]:
+        &#34;&#34;&#34;
+        The units of the semantic model whose code the run of the function *owner* evaluates: the
+        function and every unit nested in it, at any depth, that owns no run of its own, such as
+        a static block. The code around a unit that owns a run, such as the name of a function
+        declared in it, is code of the unit it is nested in.
+        &#34;&#34;&#34;
+        units = self.model.units
+        found = [owner]
+        pending = [owner]
+        while pending:
+            for unit in units.nested_in(pending.pop()):
+                if not owns_a_run(unit):
+                    found.append(unit)
+                    pending.append(unit)
+        return found
+
+    @read_path(ReadKind.GRAPH, subject=&#39;owner&#39;)
+    def _solve(self, owner: Node) -&gt; Solve:
+        graph = self._flow.graph_of(owner)
+        if graph is None:
+            raise LookupError(&#39;liveness is asked to solve the graph of a node that owns none&#39;)
+        owner_scope = self.model.function_scope(owner)
+        found = _Found({}, {})
+
+        def node_sets(_graph: ControlFlowGraph, node: CfgNode) -&gt; tuple[set[Binding], set[Binding]]:
+            return self._node_sets(_graph, node, owner_scope, found)
+
+        live_in, live_out = solve_liveness(graph, node_sets)
+        return Solve(graph, live_in, live_out)
+
+    def live_around(self, element: Node) -&gt; frozenset[Binding] | None:
+        &#34;&#34;&#34;
+        The bindings live on entry to or on exit from the control-flow node that evaluates
+        *element*, climbing out of any expression it is nested in, or `None` when no graph places
+        it. The graph does not order the parts of one node, so a binding live here may be read
+        after *element* is evaluated.
+        &#34;&#34;&#34;
+        located = self._flow.locate(element)
+        if located is None:
+            return None
+        node = located[1]
+        return self.live_in(node) | self.live_out(node)
+
+    def node_of(self, element: Node) -&gt; CfgNode | None:
+        &#34;&#34;&#34;
+        The control-flow node standing for *element* in whichever function graph owns it, or `None` if
+        *element* is not a node the graphs represent.
+        &#34;&#34;&#34;
+        return self._flow.node_of(element)
+
+    def is_dead_store(self, write: JsIdentifier) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether the value written to a binding at *write* is never read on any execution. Only an
+        unconditional store to an uncaptured function-local `var`/`let` qualifies; a read, a compound or
+        conditional write, a captured or outer binding, or a store whose value may still be read all
+        return `False`, the conservative verdict. The verdict concerns the stored *value* alone: a
+        caller removing the store must still preserve any side effect of the expression producing it.
+
+        No store is reported while a `with` or direct `eval` lexically inside the owning function could
+        read the local by name without a reference the model sees. A reflective surface elsewhere in the
+        program runs in the global scope and cannot reach a local, so it does not suppress the report.
+        &#34;&#34;&#34;
+        located = self._flow.locate(write)
+        if located is None:
+            return False
+        graph, node = located
+        owner_scope = self.model.function_scope(graph.owner)
+        binding, construct = self._store_target(write)
+        if binding is None or construct is None:
+            return False
+        if not self._trackable(binding, owner_scope):
+            return False
+        if self.model.reflection_can_reach(binding):
+            return False
+        if binding in self.live_out(node):
+            return False
+        return self._unobserved_within(graph, node, write, binding, construct)
+
+    def dead_stores(self) -&gt; list[JsIdentifier]:
+        &#34;&#34;&#34;
+        Every write identifier in the script whose stored value is dead, in source order.
+        &#34;&#34;&#34;
+        result: list[JsIdentifier] = []
+        for node in self.model.root.walk_in_order():
+            if isinstance(node, JsIdentifier) and self._is_candidate_write(node):
+                if self.is_dead_store(node):
+                    result.append(node)
+        return result
+
+    def is_dead_on_entry(self, binding: Binding, function: Node) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether *function* writes *binding* before reading it on every path, so no value carried into the
+        call — from a previous invocation or from load — is ever observed. Answered from the liveness at
+        the function&#39;s control-flow entry; a binding not tracked in *function* returns `False`.
+        &#34;&#34;&#34;
+        graph = self._flow.graph_of(function)
+        if graph is None:
+            return False
+        if not self._analysable(graph, binding, self.model.function_scope(graph.owner)):
+            return False
+        return binding not in self.live_in(graph.entry)
+
+    def pseudo_local_owner(self, binding: Binding) -&gt; Node | None:
+        &#34;&#34;&#34;
+        The function whose graph tracks *binding*, a script-scope binding of `_PSEUDO_LOCAL_KINDS`,
+        as one of its locals: the one function whose body holds every read of it and every site
+        that stores into it (`refinery.lib.scripts.js.analysis.model.Binding.store_sites`), none at
+        script scope, in the parameter list or in a function nested below it
+        (`refinery.lib.scripts.js.analysis.records.BindingRecords.one_function_holding`). `None` for
+        every other binding.
+        &#34;&#34;&#34;
+        if not self._is_pseudo_local(binding):
+            return None
+        return self._records.one_function_holding(binding)
+
+    @read_path(ReadKind.RESOLUTION, subject=&#39;binding&#39;)
+    def _is_pseudo_local(self, binding: Binding) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether *binding* is a script-scope binding of `_PSEUDO_LOCAL_KINDS`.
+        &#34;&#34;&#34;
+        return binding.scope is self.model.root_scope and binding.kind in _PSEUDO_LOCAL_KINDS
+
+    def _node_sets(
+        self, graph: ControlFlowGraph, node: CfgNode, owner_scope: Scope | None, found: _Found,
+    ) -&gt; tuple[set[Binding], set[Binding]]:
+        use: set[Binding] = set()
+        kill: set[Binding] = set()
+        if node.element is None:
+            return use, kill
+        for ident in self._shallow_idents(graph, node.element):
+            if self.model.binding_of(ident) is not None:
+                target = self.model.declarator_store_binding(ident)
+                if (
+                    target is not None
+                    and self._local_found(target, owner_scope, found)
+                    and self._declarator_has_init(ident)
+                ):
+                    kill.add(target)
+                continue
+            if not is_use_position(ident):
+                continue
+            binding = self.model.resolve(ident)
+            if binding is None or not self._tracked_found(graph, binding, owner_scope, found):
+                continue
+            role = reference_role(ident)
+            if role is not Role.WRITE:
+                use.add(binding)
+            elif self._is_assignment_kill(ident, node.element):
+                kill.add(binding)
+        return use, kill
+
+    def _local_found(self, binding: Binding, owner_scope: Scope | None, found: _Found) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether *binding* is a local of the function *owner_scope* is the body scope of
+        (`_trackable`), judged once in a solve (*found*).
+        &#34;&#34;&#34;
+        local = found.local.get(binding)
+        if local is None:
+            local = found.local[binding] = self._trackable(binding, owner_scope)
+        return local
+
+    def _tracked_found(
+        self,
+        graph: ControlFlowGraph,
+        binding: Binding,
+        owner_scope: Scope | None,
+        found: _Found,
+    ) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether *graph* tracks *binding* (`_analysable`), judged once in a solve (*found*).
+        &#34;&#34;&#34;
+        tracked = found.tracked.get(binding)
+        if tracked is None:
+            tracked = found.tracked[binding] = self._analysable(graph, binding, owner_scope)
+        return tracked
+
+    def _unobserved_within(
+        self,
+        graph: ControlFlowGraph,
+        node: CfgNode,
+        write: JsIdentifier,
+        binding: Binding,
+        construct: Node,
+    ) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether no reference to *binding* other than *write* within *node* can observe *write*&#39;s value.
+        A read nested in *construct* (the assignment or declarator performing the write) consumes the
+        prior value, so it is ignored; any other reference — a later read or a second write in the same
+        node — is treated conservatively as observing the store, since the graph does not order
+        the parts of one node.
+        &#34;&#34;&#34;
+        assert node.element is not None
+        for ident in self._shallow_idents(graph, node.element):
+            if ident is write:
+                continue
+            if self._reference_binding(ident) is not binding:
+                continue
+            if self._is_read(ident) and ident.is_descendant_of(construct):
+                continue
+            return False
+        return True
+
+    def _shallow_idents(self, graph: ControlFlowGraph, element: Node) -&gt; Iterator[JsIdentifier]:
+        &#34;&#34;&#34;
+        Yield the identifiers belonging to *element*&#39;s own control-flow node: *element* itself and
+        those in its subtree that are not in a part evaluated at a time of its own, as the body of a
+        nested function or the initializer of a field is, or in a descendant that is itself a
+        separate control-flow node (whose identifiers are accounted there). This keeps a loop or
+        branch head from double-counting the body that follows it.
+        &#34;&#34;&#34;
+        stack: list[Node] = [element]
+        while stack:
+            current = stack.pop()
+            if current is not element and graph.node_of(current) is not None:
+                continue
+            if isinstance(current, JsIdentifier):
+                yield current
+            stack.extend(
+                child for child in current.children() if not evaluated_later(current, child)
+            )
+
+    def _store_target(self, write: JsIdentifier) -&gt; tuple[Binding | None, Node | None]:
+        &#34;&#34;&#34;
+        The binding *write* stores into and the construct whose completion performs the store, or
+        `(None, None)` if *write* is not an unconditional value store: a `var`/`let`/`const` declarator
+        with an initializer, or the target of a plain `=` assignment.
+        &#34;&#34;&#34;
+        if self.model.binding_of(write) is not None:
+            if not self._declarator_has_init(write):
+                return None, None
+            return self.model.declarator_store_binding(write), self._enclosing_declarator(write)
+        if not is_use_position(write):
+            return None, None
+        binding = self.model.resolve(write)
+        if binding is None or reference_role(write) is not Role.WRITE:
+            return None, None
+        governor = self._governor(write)
+        if not isinstance(governor, JsAssignmentExpression) or governor.operator != &#39;=&#39;:
+            return None, None
+        return binding, governor
+
+    def _is_candidate_write(self, ident: JsIdentifier) -&gt; bool:
+        if self.model.binding_of(ident) is not None:
+            return self._declarator_has_init(ident)
+        if not is_use_position(ident):
+            return False
+        return reference_role(ident) is Role.WRITE
+
+    def _is_assignment_kill(self, ident: JsIdentifier, element: Node) -&gt; bool:
+        governor = self._governor(ident)
+        if not isinstance(governor, JsAssignmentExpression) or governor.operator != &#39;=&#39;:
+            return False
+        return evaluated_whenever_completed(ident, element)
+
+    def _is_read(self, ident: JsIdentifier) -&gt; bool:
+        if not self.model.is_reference(ident):
+            return False
+        return reference_role(ident) is not Role.WRITE
+
+    def _reference_binding(self, ident: JsIdentifier) -&gt; Binding | None:
+        if self.model.binding_of(ident) is not None:
+            return self.model.declarator_store_binding(ident)
+        if not is_use_position(ident):
+            return None
+        return self.model.resolve(ident)
+
+    def _declarator_has_init(self, ident: JsIdentifier) -&gt; bool:
+        declarator = self._enclosing_declarator(ident)
+        return declarator is not None and declarator.init is not None
+
+    def _enclosing_declarator(self, ident: JsIdentifier) -&gt; JsVariableDeclarator | None:
+        governor, target = _governing_target(ident)
+        if isinstance(governor, JsVariableDeclarator) and governor.id is target:
+            return governor
+        return None
+
+    def _governor(self, ident: JsIdentifier) -&gt; Node | None:
+        &#34;&#34;&#34;
+        The construct that governs the binding target *ident* sits in — the assignment, declarator, or
+        loop head reached by climbing out through any destructuring containers and parentheses around
+        it, or `None` past the top of the tree.
+        &#34;&#34;&#34;
+        governor, _ = _governing_target(ident)
+        return governor
+
+    @read_path(ReadKind.RESOLUTION, subject=&#39;binding&#39;)
+    def _trackable(self, binding: Binding, owner_scope: Scope | None) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether *binding* is a local of the function *owner_scope* is the body scope of, so that the
+        graph built for that function sees every store to it.
+
+        The parameters of a function whose parameter list holds an expression are bound in a scope
+        of their own standing outside the body&#39;s, so their variable scope is that one rather than
+        the body&#39;s; `Scope.closure_home` says the two belong to one call, and is what this asks.
+        &#34;&#34;&#34;
+        return (
+            binding.kind in _CANDIDATE_KINDS
+            and not binding.captured
+            and owner_scope is not None
+            and owner_scope.kind is ScopeKind.FUNCTION
+            and binding.scope.closure_home is owner_scope
+        )
+
+    def _analysable(
+        self, graph: ControlFlowGraph, binding: Binding, owner_scope: Scope | None,
+    ) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether *binding* is tracked in *graph*: either an uncaptured function-local of the graph&#39;s
+        own function (the strict store candidate) or a script-scope binding that function owns
+        (`LivenessModel.pseudo_local_owner`). The second case feeds only the live sets; it never
+        reaches `LivenessModel.is_dead_store`, which keeps the strict candidacy.
+        &#34;&#34;&#34;
+        if self._trackable(binding, owner_scope):
+            return True
+        return self.pseudo_local_owner(binding) is graph.owner
+
+
+def build_liveness(
+    model: SemanticModel,
+    control_flow: JsControlFlowModel | None = None,
+    records: BindingRecords | None = None,
+    version: int | None = None,
+) -&gt; LivenessModel:
+    &#34;&#34;&#34;
+    Build the `LivenessModel` for a script&#39;s `refinery.lib.scripts.js.analysis.model.SemanticModel`,
+    reusing *control_flow* and *records* when the caller has them to share, or building fresh ones
+    where they are `None`, for the version of the tree they describe (*version*, by default the
+    version the tree stands at).
+    &#34;&#34;&#34;
+    return LivenessModel(model, control_flow, records, version)
+
+
+def _functions(flow: JsControlFlowModel) -&gt; set[Node]:
+    &#34;&#34;&#34;
+    The owners of the graphs of *flow* that track a binding (`tracks_bindings`).
+    &#34;&#34;&#34;
+    return {owner for owner in flow.owners() if tracks_bindings(owner)}
+
+
+def _standing(models: ModelCache) -&gt; Standing:
+    return Standing.at(
+        _READS,
+        models.model_without_the_scan.change,
+        models.binding_records.change,
+        report_of(models.control_flow),
+    )
+
+
+def build_liveness_state(models: ModelCache) -&gt; LivenessState:
+    &#34;&#34;&#34;
+    The liveness of the program of the cache *models* kept across edits, with no graph solved yet,
+    standing at the reports of the models the cache serves.
+    &#34;&#34;&#34;
+    return LivenessState(
+        _functions(models.control_flow),
+        _standing(models),
+        weakref.ref(models),
+    )
+
+
+def update_liveness(state: LivenessState, changes: ChangeSet) -&gt; LivenessState:
+    &#34;&#34;&#34;
+    Make *state* the liveness of its program as it now stands, from the reports of the updates of
+    the semantic model, of the records and of the graphs since the ones it stands at. A solve is
+    forgotten where the rules of the index of notes reach it
+    (`refinery.lib.scripts.js.analysis.reach.reached`): its graph was built again or dropped,
+    something it read of a binding changed, or the model built its function again, made it or
+    looked up again what the names in its code resolve to. The graphs of the functions the report
+    of the graphs names that are not dropped are due, with those of the solves forgotten. Where
+    what changed in the model, in the records or in the graphs is not known, every solve is
+    forgotten.
+    &#34;&#34;&#34;
+    models = typing.cast(&#39;ModelCache&#39;, changes.models)
+    now = _standing(models)
+    changed = None if state.standing is None else state.standing.until(now)
+    if changed is None or not changed.knows(ModelChange, RecordChange, FlowChange):
+        return build_liveness_state(models)
+    model = models.model_without_the_scan
+    for _, owner in reached(state.index, model, changed, frozenset()):
+        state.forget(owner)
+    flow = models.control_flow
+    for owner in changed.known(FlowChange).graphs:
+        if tracks_bindings(owner) and flow.graph_of(owner) is not None:
+            state.due.add(owner)
+        else:
+            state.due.discard(owner)
+    state.standing = now
+    state.cache = weakref.ref(models)
+    return state
+
+
+def liveness_states_agree(kept: LivenessState, fresh: LivenessState) -&gt; bool:
+    &#34;&#34;&#34;
+    Whether every solve *kept*, a liveness updated in place, holds is what *fresh*, with no graph
+    solved, solves over the models of the cache that built it: a solve of the graph those models
+    hold for its owner, with the same live sets at every node and notes that cover the same reads;
+    whether the graphs due in *kept* are those of every function it holds no solve of; and whether
+    the index of *kept* holds the notes of its solves and nothing else.
+    &#34;&#34;&#34;
+    functions = set(fresh.due)
+    solved = set(kept.solved)
+    if kept.due != functions - solved or not solved &lt;= functions:
+        return False
+    rebuilt = NoteIndex()
+    kept.solved.index_into(rebuilt)
+    if kept.index.holdings() != rebuilt.holdings():
+        return False
+    if kept.index.taken.keys() != rebuilt.taken.keys():
+        return False
+    if (models := fresh.cache()) is None:
+        return False
+    checking = LivenessModel(
+        models.model_without_the_scan,
+        models.control_flow,
+        models.binding_records,
+        models.described,
+        fresh,
+    )
+    for owner in solved:
+        mine = kept.solved.kept(owner)
+        theirs = checking._solving(owner)
+        notes = fresh.solved.kept(owner)
+        if mine is None or notes is None:
+            return False
+        if (
+            mine[0].graph is not theirs.graph
+            or mine[0].live_in != theirs.live_in
+            or mine[0].live_out != theirs.live_out
+            or mine[1].uncovered() != notes[1].uncovered()
+        ):
+            return False
+    return True</code></pre>
+</details>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="refinery.lib.scripts.js.analysis.liveness.tracks_bindings"><code class="name flex">
+<span>def <span class="ident">tracks_bindings</span></span>(<span>owner)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Whether the graph of <em>owner</em> can track a binding, which only the graph of a function can: a
+local it tracks is one of the function whose body scope is a function's
+(<code>LivenessModel._trackable</code>), and the one function holding every reference of a script-scope
+name is a function (<code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.pseudo_local_owner" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.pseudo_local_owner">LivenessModel.pseudo_local_owner()</a></code>). The scope of the script and the scope
+a field runs in are no function's, so every live set of their graphs is empty.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L129-L137" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def tracks_bindings(owner: Node) -&gt; bool:
+    &#34;&#34;&#34;
+    Whether the graph of *owner* can track a binding, which only the graph of a function can: a
+    local it tracks is one of the function whose body scope is a function&#39;s
+    (`LivenessModel._trackable`), and the one function holding every reference of a script-scope
+    name is a function (`LivenessModel.pseudo_local_owner`). The scope of the script and the scope
+    a field runs in are no function&#39;s, so every live set of their graphs is empty.
+    &#34;&#34;&#34;
+    return isinstance(owner, FUNCTION_NODES)</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.build_liveness"><code class="name flex">
+<span>def <span class="ident">build_liveness</span></span>(<span>model, control_flow=None, records=None, version=None)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Build the <code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel">LivenessModel</a></code> for a script's <code><a title="refinery.lib.scripts.js.analysis.model.SemanticModel" href="model.html#refinery.lib.scripts.js.analysis.model.SemanticModel">SemanticModel</a></code>,
+reusing <em>control_flow</em> and <em>records</em> when the caller has them to share, or building fresh ones
+where they are <code>None</code>, for the version of the tree they describe (<em>version</em>, by default the
+version the tree stands at).</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L604-L616" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def build_liveness(
+    model: SemanticModel,
+    control_flow: JsControlFlowModel | None = None,
+    records: BindingRecords | None = None,
+    version: int | None = None,
+) -&gt; LivenessModel:
+    &#34;&#34;&#34;
+    Build the `LivenessModel` for a script&#39;s `refinery.lib.scripts.js.analysis.model.SemanticModel`,
+    reusing *control_flow* and *records* when the caller has them to share, or building fresh ones
+    where they are `None`, for the version of the tree they describe (*version*, by default the
+    version the tree stands at).
+    &#34;&#34;&#34;
+    return LivenessModel(model, control_flow, records, version)</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.build_liveness_state"><code class="name flex">
+<span>def <span class="ident">build_liveness_state</span></span>(<span>models)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The liveness of the program of the cache <em>models</em> kept across edits, with no graph solved yet,
+standing at the reports of the models the cache serves.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L635-L644" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def build_liveness_state(models: ModelCache) -&gt; LivenessState:
+    &#34;&#34;&#34;
+    The liveness of the program of the cache *models* kept across edits, with no graph solved yet,
+    standing at the reports of the models the cache serves.
+    &#34;&#34;&#34;
+    return LivenessState(
+        _functions(models.control_flow),
+        _standing(models),
+        weakref.ref(models),
+    )</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.update_liveness"><code class="name flex">
+<span>def <span class="ident">update_liveness</span></span>(<span>state, changes)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Make <em>state</em> the liveness of its program as it now stands, from the reports of the updates of
+the semantic model, of the records and of the graphs since the ones it stands at. A solve is
+forgotten where the rules of the index of notes reach it
+(<code><a title="refinery.lib.scripts.js.analysis.reach.reached" href="reach.html#refinery.lib.scripts.js.analysis.reach.reached">reached()</a></code>): its graph was built again or dropped,
+something it read of a binding changed, or the model built its function again, made it or
+looked up again what the names in its code resolve to. The graphs of the functions the report
+of the graphs names that are not dropped are due, with those of the solves forgotten. Where
+what changed in the model, in the records or in the graphs is not known, every solve is
+forgotten.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L647-L675" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def update_liveness(state: LivenessState, changes: ChangeSet) -&gt; LivenessState:
+    &#34;&#34;&#34;
+    Make *state* the liveness of its program as it now stands, from the reports of the updates of
+    the semantic model, of the records and of the graphs since the ones it stands at. A solve is
+    forgotten where the rules of the index of notes reach it
+    (`refinery.lib.scripts.js.analysis.reach.reached`): its graph was built again or dropped,
+    something it read of a binding changed, or the model built its function again, made it or
+    looked up again what the names in its code resolve to. The graphs of the functions the report
+    of the graphs names that are not dropped are due, with those of the solves forgotten. Where
+    what changed in the model, in the records or in the graphs is not known, every solve is
+    forgotten.
+    &#34;&#34;&#34;
+    models = typing.cast(&#39;ModelCache&#39;, changes.models)
+    now = _standing(models)
+    changed = None if state.standing is None else state.standing.until(now)
+    if changed is None or not changed.knows(ModelChange, RecordChange, FlowChange):
+        return build_liveness_state(models)
+    model = models.model_without_the_scan
+    for _, owner in reached(state.index, model, changed, frozenset()):
+        state.forget(owner)
+    flow = models.control_flow
+    for owner in changed.known(FlowChange).graphs:
+        if tracks_bindings(owner) and flow.graph_of(owner) is not None:
+            state.due.add(owner)
+        else:
+            state.due.discard(owner)
+    state.standing = now
+    state.cache = weakref.ref(models)
+    return state</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.liveness_states_agree"><code class="name flex">
+<span>def <span class="ident">liveness_states_agree</span></span>(<span>kept, fresh)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Whether every solve <em>kept</em>, a liveness updated in place, holds is what <em>fresh</em>, with no graph
+solved, solves over the models of the cache that built it: a solve of the graph those models
+hold for its owner, with the same live sets at every node and notes that cover the same reads;
+whether the graphs due in <em>kept</em> are those of every function it holds no solve of; and whether
+the index of <em>kept</em> holds the notes of its solves and nothing else.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L678-L718" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def liveness_states_agree(kept: LivenessState, fresh: LivenessState) -&gt; bool:
+    &#34;&#34;&#34;
+    Whether every solve *kept*, a liveness updated in place, holds is what *fresh*, with no graph
+    solved, solves over the models of the cache that built it: a solve of the graph those models
+    hold for its owner, with the same live sets at every node and notes that cover the same reads;
+    whether the graphs due in *kept* are those of every function it holds no solve of; and whether
+    the index of *kept* holds the notes of its solves and nothing else.
+    &#34;&#34;&#34;
+    functions = set(fresh.due)
+    solved = set(kept.solved)
+    if kept.due != functions - solved or not solved &lt;= functions:
+        return False
+    rebuilt = NoteIndex()
+    kept.solved.index_into(rebuilt)
+    if kept.index.holdings() != rebuilt.holdings():
+        return False
+    if kept.index.taken.keys() != rebuilt.taken.keys():
+        return False
+    if (models := fresh.cache()) is None:
+        return False
+    checking = LivenessModel(
+        models.model_without_the_scan,
+        models.control_flow,
+        models.binding_records,
+        models.described,
+        fresh,
+    )
+    for owner in solved:
+        mine = kept.solved.kept(owner)
+        theirs = checking._solving(owner)
+        notes = fresh.solved.kept(owner)
+        if mine is None or notes is None:
+            return False
+        if (
+            mine[0].graph is not theirs.graph
+            or mine[0].live_in != theirs.live_in
+            or mine[0].live_out != theirs.live_out
+            or mine[1].uncovered() != notes[1].uncovered()
+        ):
+            return False
+    return True</code></pre>
+</details>
+</dd>
+</dl>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="refinery.lib.scripts.js.analysis.liveness.Solve"><code class="flex name class">
+<span>class <span class="ident">Solve</span></span>
+<span>(</span><span>graph, live_in, live_out)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The solve of the graph of one function: the graph solved, and the bindings live on entry to
+and on exit from each of its nodes, by the identity of the node.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L140-L147" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Solve(NamedTuple):
+    &#34;&#34;&#34;
+    The solve of the graph of one function: the graph solved, and the bindings live on entry to
+    and on exit from each of its nodes, by the identity of the node.
+    &#34;&#34;&#34;
+    graph: ControlFlowGraph
+    live_in: dict[int, frozenset[Binding]]
+    live_out: dict[int, frozenset[Binding]]</code></pre>
+</details>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>builtins.tuple</li>
+</ul>
+<h3>Instance variables</h3>
+<dl>
+<dt id="refinery.lib.scripts.js.analysis.liveness.Solve.graph"><code class="name">var <span class="ident">graph</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 0</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L140-L147" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Solve(NamedTuple):
+    &#34;&#34;&#34;
+    The solve of the graph of one function: the graph solved, and the bindings live on entry to
+    and on exit from each of its nodes, by the identity of the node.
+    &#34;&#34;&#34;
+    graph: ControlFlowGraph
+    live_in: dict[int, frozenset[Binding]]
+    live_out: dict[int, frozenset[Binding]]</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.Solve.live_in"><code class="name">var <span class="ident">live_in</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 1</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L140-L147" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Solve(NamedTuple):
+    &#34;&#34;&#34;
+    The solve of the graph of one function: the graph solved, and the bindings live on entry to
+    and on exit from each of its nodes, by the identity of the node.
+    &#34;&#34;&#34;
+    graph: ControlFlowGraph
+    live_in: dict[int, frozenset[Binding]]
+    live_out: dict[int, frozenset[Binding]]</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.Solve.live_out"><code class="name">var <span class="ident">live_out</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 2</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L140-L147" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Solve(NamedTuple):
+    &#34;&#34;&#34;
+    The solve of the graph of one function: the graph solved, and the bindings live on entry to
+    and on exit from each of its nodes, by the identity of the node.
+    &#34;&#34;&#34;
+    graph: ControlFlowGraph
+    live_in: dict[int, frozenset[Binding]]
+    live_out: dict[int, frozenset[Binding]]</code></pre>
+</details>
+</dd>
+</dl>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessState"><code class="flex name class">
+<span>class <span class="ident">LivenessState</span></span>
+<span>(</span><span>due, standing=None, cache=&lt;function _no_cache&gt;, index=&lt;factory&gt;)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>What liveness keeps across edits (<code><a title="refinery.lib.scripts.modelcache.KeptSlot" href="../../modelcache.html#refinery.lib.scripts.modelcache.KeptSlot">KeptSlot</a></code>): the solve of
+every graph solved so far, kept with the notes of what solving it read (<em>solved</em>); the notes,
+indexed by what they name (<em>index</em>); the owners of the graphs that track a binding
+(<code><a title="refinery.lib.scripts.js.analysis.liveness.tracks_bindings" href="#refinery.lib.scripts.js.analysis.liveness.tracks_bindings">tracks_bindings()</a></code>) and are not solved yet (<em>due</em>); where the state stands in the reports of
+the semantic model, of the records and of the graphs (<em>standing</em>); and the cache that built the
+state or last brought it up to date, held weakly (<em>cache</em>), over whose models the reuse check
+solves a state built from scratch (<code><a title="refinery.lib.scripts.js.analysis.liveness.liveness_states_agree" href="#refinery.lib.scripts.js.analysis.liveness.liveness_states_agree">liveness_states_agree()</a></code>).</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L154-L179" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">@dataclass(eq=False)
+class LivenessState:
+    &#34;&#34;&#34;
+    What liveness keeps across edits (`refinery.lib.scripts.modelcache.KeptSlot`): the solve of
+    every graph solved so far, kept with the notes of what solving it read (*solved*); the notes,
+    indexed by what they name (*index*); the owners of the graphs that track a binding
+    (`tracks_bindings`) and are not solved yet (*due*); where the state stands in the reports of
+    the semantic model, of the records and of the graphs (*standing*); and the cache that built the
+    state or last brought it up to date, held weakly (*cache*), over whose models the reuse check
+    solves a state built from scratch (`liveness_states_agree`).
+    &#34;&#34;&#34;
+    due: set[Node]
+    standing: Standing | None = None
+    cache: typing.Callable[[], ModelCache | None] = _no_cache
+    index: NoteIndex = field(default_factory=NoteIndex)
+    solved: KeptAnswers[Solve] = field(init=False)
+
+    def __post_init__(self):
+        self.solved = KeptAnswers(self.index, Holder.PART)
+
+    def forget(self, owner: Node) -&gt; None:
+        &#34;&#34;&#34;
+        Forget the solve of the graph of *owner* and its notes, so that the graph is due again.
+        &#34;&#34;&#34;
+        if self.solved.forget(owner) is not None:
+            self.due.add(owner)</code></pre>
+</details>
+<h3>Instance variables</h3>
+<dl>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessState.due"><code class="name">var <span class="ident">due</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessState.index"><code class="name">var <span class="ident">index</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessState.solved"><code class="name">var <span class="ident">solved</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessState.standing"><code class="name">var <span class="ident">standing</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+</dl>
+<h3>Methods</h3>
+<dl>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessState.cache"><code class="name flex">
+<span>def <span class="ident">cache</span></span>(<span>)</span>
+</code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L150-L151" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def _no_cache() -&gt; ModelCache | None:
+    return None</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessState.forget"><code class="name flex">
+<span>def <span class="ident">forget</span></span>(<span>self, owner)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Forget the solve of the graph of <em>owner</em> and its notes, so that the graph is due again.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L174-L179" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def forget(self, owner: Node) -&gt; None:
+    &#34;&#34;&#34;
+    Forget the solve of the graph of *owner* and its notes, so that the graph is due again.
+    &#34;&#34;&#34;
+    if self.solved.forget(owner) is not None:
+        self.due.add(owner)</code></pre>
+</details>
+</dd>
+</dl>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessModel"><code class="flex name class">
+<span>class <span class="ident">LivenessModel</span></span>
+<span>(</span><span>model, control_flow=None, records=None, version=None, state=None)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Flow-sensitive live-variable sets and dead-store verdicts for one script, built over a
+<code><a title="refinery.lib.scripts.js.analysis.model.SemanticModel" href="model.html#refinery.lib.scripts.js.analysis.model.SemanticModel">SemanticModel</a></code>. Query a control-flow node's live sets
+with <code>live_in</code> and <code>live_out</code>, find the node standing for an AST element with <code>node_of</code>, and ask
+whether a write is dead with <code>is_dead_store</code>. Build through <code><a title="refinery.lib.scripts.js.analysis.liveness.build_liveness" href="#refinery.lib.scripts.js.analysis.liveness.build_liveness">build_liveness()</a></code>.</p>
+<p>The graph of a function is solved at the first question about it; the graphs of the script
+and of fields track no binding (<code><a title="refinery.lib.scripts.js.analysis.liveness.tracks_bindings" href="#refinery.lib.scripts.js.analysis.liveness.tracks_bindings">tracks_bindings()</a></code>) and are never solved. Each solve is kept
+with the notes of what it read (<code><a title="refinery.lib.scripts.js.analysis.reads.NotedAnswers" href="reads.html#refinery.lib.scripts.js.analysis.reads.NotedAnswers">NotedAnswers</a></code>): the
+graph, what each binding it tracks is, the one function holding every reference of each
+script-scope name it tracks, and the code of its function, whose names it resolves. A model
+held across edits has every function's graph solved before the first one (<code>solve_every_graph</code>).
+The solves are kept in <em>state</em>, which a cache keeps across edits (<code><a title="refinery.lib.scripts.js.analysis.liveness.update_liveness" href="#refinery.lib.scripts.js.analysis.liveness.update_liveness">update_liveness()</a></code>); a model
+built without one starts from none. The model answers for the version of the tree the models it
+reads describe (<em>version</em>, by default the version the tree stands at): a solve asked once the
+tree moved past that version is refused, as the graph and the tree no longer agree.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L182-L601" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class LivenessModel:
+    &#34;&#34;&#34;
+    Flow-sensitive live-variable sets and dead-store verdicts for one script, built over a
+    `refinery.lib.scripts.js.analysis.model.SemanticModel`. Query a control-flow node&#39;s live sets
+    with `live_in` and `live_out`, find the node standing for an AST element with `node_of`, and ask
+    whether a write is dead with `is_dead_store`. Build through `build_liveness`.
+
+    The graph of a function is solved at the first question about it; the graphs of the script
+    and of fields track no binding (`tracks_bindings`) and are never solved. Each solve is kept
+    with the notes of what it read (`refinery.lib.scripts.js.analysis.reads.NotedAnswers`): the
+    graph, what each binding it tracks is, the one function holding every reference of each
+    script-scope name it tracks, and the code of its function, whose names it resolves. A model
+    held across edits has every function&#39;s graph solved before the first one (`solve_every_graph`).
+    The solves are kept in *state*, which a cache keeps across edits (`update_liveness`); a model
+    built without one starts from none. The model answers for the version of the tree the models it
+    reads describe (*version*, by default the version the tree stands at): a solve asked once the
+    tree moved past that version is refused, as the graph and the tree no longer agree.
+    &#34;&#34;&#34;
+
+    def __init__(
+        self,
+        model: SemanticModel,
+        control_flow: JsControlFlowModel | None = None,
+        records: BindingRecords | None = None,
+        version: int | None = None,
+        state: LivenessState | None = None,
+    ):
+        self.model = model
+        self._flow = control_flow if control_flow is not None else build_control_flow_model(model.root)
+        self._records = records if records is not None else BindingRecords(build_records(model))
+        self._version = tree_version(model.root) if version is None else version
+        self._state = LivenessState(_functions(self._flow)) if state is None else state
+
+    def solve_every_graph(self) -&gt; None:
+        &#34;&#34;&#34;
+        Solve the graph of every function not solved yet, as the tree stands at the version the
+        models describe.
+        &#34;&#34;&#34;
+        for owner in list(self._state.due):
+            self._solving(owner)
+
+    def live_in(self, node: CfgNode) -&gt; frozenset[Binding]:
+        &#34;&#34;&#34;
+        The bindings live on entry to *node* — those that may be read before being overwritten on some
+        path that begins at *node*.
+        &#34;&#34;&#34;
+        if (solve := self._solve_of(node.graph)) is None:
+            return frozenset()
+        return solve.live_in.get(id(node), frozenset())
+
+    def live_out(self, node: CfgNode) -&gt; frozenset[Binding]:
+        &#34;&#34;&#34;
+        The bindings live on exit from *node* — those that may be read on some path that leaves it,
+        including the path taken if *node* throws.
+        &#34;&#34;&#34;
+        if (solve := self._solve_of(node.graph)) is None:
+            return frozenset()
+        return solve.live_out.get(id(node), frozenset())
+
+    def _solve_of(self, graph: ControlFlowGraph) -&gt; Solve | None:
+        &#34;&#34;&#34;
+        The solve of *graph*, or `None` where it tracks no binding (`tracks_bindings`). The solve
+        kept for its owner is refused where it is not of *graph*: an update that kept it missed
+        the graph built again.
+        &#34;&#34;&#34;
+        owner = graph.owner
+        if not tracks_bindings(owner):
+            return None
+        solve = self._solving(owner)
+        if solve.graph is not graph:
+            raise RuntimeError(&#39;liveness kept the solve of another graph of the same function&#39;)
+        return solve
+
+    def _solving(self, owner: Node) -&gt; Solve:
+        &#34;&#34;&#34;
+        The solve of the graph of *owner*, a function, made at the first question about it; the
+        notes of what solving it read are handed on at every question. The notes of a new solve
+        are kept as a result kept across edits holds them
+        (`refinery.lib.scripts.js.analysis.reads.settle_every_standing`) and indexed by what they
+        name.
+        &#34;&#34;&#34;
+        state = self._state
+        return state.solved.answer(
+            owner,
+            functools.partial(self._computed, owner),
+            self.model.unit_of,
+            lambda _: state.due.discard(owner),
+        )
+
+    def _computed(self, owner: Node, notes: ReadNotes) -&gt; Solve:
+        &#34;&#34;&#34;
+        Solve the graph of *owner* as the result of its unit, noting in *notes* what solving it
+        reads: with the graph and what it reads of the bindings, the code of every unit the
+        graph holds the code of (`_units_run_with`), whose names it resolves and which the model
+        looks up again where a declaration around them changes. A solve asked once the tree moved
+        past the version the models describe is refused before it reads anything.
+        &#34;&#34;&#34;
+        if tree_version(self.model.root) != self._version:
+            raise RuntimeError(&#39;liveness is asked to solve a graph after the tree moved past the version its models describe&#39;)
+        with computing(self.model, owner, notes):
+            for unit in self._units_run_with(owner):
+                notes.looked_at(unit)
+            return self._solve(owner)
+
+    def _units_run_with(self, owner: Node) -&gt; list[Node]:
+        &#34;&#34;&#34;
+        The units of the semantic model whose code the run of the function *owner* evaluates: the
+        function and every unit nested in it, at any depth, that owns no run of its own, such as
+        a static block. The code around a unit that owns a run, such as the name of a function
+        declared in it, is code of the unit it is nested in.
+        &#34;&#34;&#34;
+        units = self.model.units
+        found = [owner]
+        pending = [owner]
+        while pending:
+            for unit in units.nested_in(pending.pop()):
+                if not owns_a_run(unit):
+                    found.append(unit)
+                    pending.append(unit)
+        return found
+
+    @read_path(ReadKind.GRAPH, subject=&#39;owner&#39;)
+    def _solve(self, owner: Node) -&gt; Solve:
+        graph = self._flow.graph_of(owner)
+        if graph is None:
+            raise LookupError(&#39;liveness is asked to solve the graph of a node that owns none&#39;)
+        owner_scope = self.model.function_scope(owner)
+        found = _Found({}, {})
+
+        def node_sets(_graph: ControlFlowGraph, node: CfgNode) -&gt; tuple[set[Binding], set[Binding]]:
+            return self._node_sets(_graph, node, owner_scope, found)
+
+        live_in, live_out = solve_liveness(graph, node_sets)
+        return Solve(graph, live_in, live_out)
+
+    def live_around(self, element: Node) -&gt; frozenset[Binding] | None:
+        &#34;&#34;&#34;
+        The bindings live on entry to or on exit from the control-flow node that evaluates
+        *element*, climbing out of any expression it is nested in, or `None` when no graph places
+        it. The graph does not order the parts of one node, so a binding live here may be read
+        after *element* is evaluated.
+        &#34;&#34;&#34;
+        located = self._flow.locate(element)
+        if located is None:
+            return None
+        node = located[1]
+        return self.live_in(node) | self.live_out(node)
+
+    def node_of(self, element: Node) -&gt; CfgNode | None:
+        &#34;&#34;&#34;
+        The control-flow node standing for *element* in whichever function graph owns it, or `None` if
+        *element* is not a node the graphs represent.
+        &#34;&#34;&#34;
+        return self._flow.node_of(element)
+
+    def is_dead_store(self, write: JsIdentifier) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether the value written to a binding at *write* is never read on any execution. Only an
+        unconditional store to an uncaptured function-local `var`/`let` qualifies; a read, a compound or
+        conditional write, a captured or outer binding, or a store whose value may still be read all
+        return `False`, the conservative verdict. The verdict concerns the stored *value* alone: a
+        caller removing the store must still preserve any side effect of the expression producing it.
+
+        No store is reported while a `with` or direct `eval` lexically inside the owning function could
+        read the local by name without a reference the model sees. A reflective surface elsewhere in the
+        program runs in the global scope and cannot reach a local, so it does not suppress the report.
+        &#34;&#34;&#34;
+        located = self._flow.locate(write)
+        if located is None:
+            return False
+        graph, node = located
+        owner_scope = self.model.function_scope(graph.owner)
+        binding, construct = self._store_target(write)
+        if binding is None or construct is None:
+            return False
+        if not self._trackable(binding, owner_scope):
+            return False
+        if self.model.reflection_can_reach(binding):
+            return False
+        if binding in self.live_out(node):
+            return False
+        return self._unobserved_within(graph, node, write, binding, construct)
+
+    def dead_stores(self) -&gt; list[JsIdentifier]:
+        &#34;&#34;&#34;
+        Every write identifier in the script whose stored value is dead, in source order.
+        &#34;&#34;&#34;
+        result: list[JsIdentifier] = []
+        for node in self.model.root.walk_in_order():
+            if isinstance(node, JsIdentifier) and self._is_candidate_write(node):
+                if self.is_dead_store(node):
+                    result.append(node)
+        return result
+
+    def is_dead_on_entry(self, binding: Binding, function: Node) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether *function* writes *binding* before reading it on every path, so no value carried into the
+        call — from a previous invocation or from load — is ever observed. Answered from the liveness at
+        the function&#39;s control-flow entry; a binding not tracked in *function* returns `False`.
+        &#34;&#34;&#34;
+        graph = self._flow.graph_of(function)
+        if graph is None:
+            return False
+        if not self._analysable(graph, binding, self.model.function_scope(graph.owner)):
+            return False
+        return binding not in self.live_in(graph.entry)
+
+    def pseudo_local_owner(self, binding: Binding) -&gt; Node | None:
+        &#34;&#34;&#34;
+        The function whose graph tracks *binding*, a script-scope binding of `_PSEUDO_LOCAL_KINDS`,
+        as one of its locals: the one function whose body holds every read of it and every site
+        that stores into it (`refinery.lib.scripts.js.analysis.model.Binding.store_sites`), none at
+        script scope, in the parameter list or in a function nested below it
+        (`refinery.lib.scripts.js.analysis.records.BindingRecords.one_function_holding`). `None` for
+        every other binding.
+        &#34;&#34;&#34;
+        if not self._is_pseudo_local(binding):
+            return None
+        return self._records.one_function_holding(binding)
+
+    @read_path(ReadKind.RESOLUTION, subject=&#39;binding&#39;)
+    def _is_pseudo_local(self, binding: Binding) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether *binding* is a script-scope binding of `_PSEUDO_LOCAL_KINDS`.
+        &#34;&#34;&#34;
+        return binding.scope is self.model.root_scope and binding.kind in _PSEUDO_LOCAL_KINDS
+
+    def _node_sets(
+        self, graph: ControlFlowGraph, node: CfgNode, owner_scope: Scope | None, found: _Found,
+    ) -&gt; tuple[set[Binding], set[Binding]]:
+        use: set[Binding] = set()
+        kill: set[Binding] = set()
+        if node.element is None:
+            return use, kill
+        for ident in self._shallow_idents(graph, node.element):
+            if self.model.binding_of(ident) is not None:
+                target = self.model.declarator_store_binding(ident)
+                if (
+                    target is not None
+                    and self._local_found(target, owner_scope, found)
+                    and self._declarator_has_init(ident)
+                ):
+                    kill.add(target)
+                continue
+            if not is_use_position(ident):
+                continue
+            binding = self.model.resolve(ident)
+            if binding is None or not self._tracked_found(graph, binding, owner_scope, found):
+                continue
+            role = reference_role(ident)
+            if role is not Role.WRITE:
+                use.add(binding)
+            elif self._is_assignment_kill(ident, node.element):
+                kill.add(binding)
+        return use, kill
+
+    def _local_found(self, binding: Binding, owner_scope: Scope | None, found: _Found) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether *binding* is a local of the function *owner_scope* is the body scope of
+        (`_trackable`), judged once in a solve (*found*).
+        &#34;&#34;&#34;
+        local = found.local.get(binding)
+        if local is None:
+            local = found.local[binding] = self._trackable(binding, owner_scope)
+        return local
+
+    def _tracked_found(
+        self,
+        graph: ControlFlowGraph,
+        binding: Binding,
+        owner_scope: Scope | None,
+        found: _Found,
+    ) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether *graph* tracks *binding* (`_analysable`), judged once in a solve (*found*).
+        &#34;&#34;&#34;
+        tracked = found.tracked.get(binding)
+        if tracked is None:
+            tracked = found.tracked[binding] = self._analysable(graph, binding, owner_scope)
+        return tracked
+
+    def _unobserved_within(
+        self,
+        graph: ControlFlowGraph,
+        node: CfgNode,
+        write: JsIdentifier,
+        binding: Binding,
+        construct: Node,
+    ) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether no reference to *binding* other than *write* within *node* can observe *write*&#39;s value.
+        A read nested in *construct* (the assignment or declarator performing the write) consumes the
+        prior value, so it is ignored; any other reference — a later read or a second write in the same
+        node — is treated conservatively as observing the store, since the graph does not order
+        the parts of one node.
+        &#34;&#34;&#34;
+        assert node.element is not None
+        for ident in self._shallow_idents(graph, node.element):
+            if ident is write:
+                continue
+            if self._reference_binding(ident) is not binding:
+                continue
+            if self._is_read(ident) and ident.is_descendant_of(construct):
+                continue
+            return False
+        return True
+
+    def _shallow_idents(self, graph: ControlFlowGraph, element: Node) -&gt; Iterator[JsIdentifier]:
+        &#34;&#34;&#34;
+        Yield the identifiers belonging to *element*&#39;s own control-flow node: *element* itself and
+        those in its subtree that are not in a part evaluated at a time of its own, as the body of a
+        nested function or the initializer of a field is, or in a descendant that is itself a
+        separate control-flow node (whose identifiers are accounted there). This keeps a loop or
+        branch head from double-counting the body that follows it.
+        &#34;&#34;&#34;
+        stack: list[Node] = [element]
+        while stack:
+            current = stack.pop()
+            if current is not element and graph.node_of(current) is not None:
+                continue
+            if isinstance(current, JsIdentifier):
+                yield current
+            stack.extend(
+                child for child in current.children() if not evaluated_later(current, child)
+            )
+
+    def _store_target(self, write: JsIdentifier) -&gt; tuple[Binding | None, Node | None]:
+        &#34;&#34;&#34;
+        The binding *write* stores into and the construct whose completion performs the store, or
+        `(None, None)` if *write* is not an unconditional value store: a `var`/`let`/`const` declarator
+        with an initializer, or the target of a plain `=` assignment.
+        &#34;&#34;&#34;
+        if self.model.binding_of(write) is not None:
+            if not self._declarator_has_init(write):
+                return None, None
+            return self.model.declarator_store_binding(write), self._enclosing_declarator(write)
+        if not is_use_position(write):
+            return None, None
+        binding = self.model.resolve(write)
+        if binding is None or reference_role(write) is not Role.WRITE:
+            return None, None
+        governor = self._governor(write)
+        if not isinstance(governor, JsAssignmentExpression) or governor.operator != &#39;=&#39;:
+            return None, None
+        return binding, governor
+
+    def _is_candidate_write(self, ident: JsIdentifier) -&gt; bool:
+        if self.model.binding_of(ident) is not None:
+            return self._declarator_has_init(ident)
+        if not is_use_position(ident):
+            return False
+        return reference_role(ident) is Role.WRITE
+
+    def _is_assignment_kill(self, ident: JsIdentifier, element: Node) -&gt; bool:
+        governor = self._governor(ident)
+        if not isinstance(governor, JsAssignmentExpression) or governor.operator != &#39;=&#39;:
+            return False
+        return evaluated_whenever_completed(ident, element)
+
+    def _is_read(self, ident: JsIdentifier) -&gt; bool:
+        if not self.model.is_reference(ident):
+            return False
+        return reference_role(ident) is not Role.WRITE
+
+    def _reference_binding(self, ident: JsIdentifier) -&gt; Binding | None:
+        if self.model.binding_of(ident) is not None:
+            return self.model.declarator_store_binding(ident)
+        if not is_use_position(ident):
+            return None
+        return self.model.resolve(ident)
+
+    def _declarator_has_init(self, ident: JsIdentifier) -&gt; bool:
+        declarator = self._enclosing_declarator(ident)
+        return declarator is not None and declarator.init is not None
+
+    def _enclosing_declarator(self, ident: JsIdentifier) -&gt; JsVariableDeclarator | None:
+        governor, target = _governing_target(ident)
+        if isinstance(governor, JsVariableDeclarator) and governor.id is target:
+            return governor
+        return None
+
+    def _governor(self, ident: JsIdentifier) -&gt; Node | None:
+        &#34;&#34;&#34;
+        The construct that governs the binding target *ident* sits in — the assignment, declarator, or
+        loop head reached by climbing out through any destructuring containers and parentheses around
+        it, or `None` past the top of the tree.
+        &#34;&#34;&#34;
+        governor, _ = _governing_target(ident)
+        return governor
+
+    @read_path(ReadKind.RESOLUTION, subject=&#39;binding&#39;)
+    def _trackable(self, binding: Binding, owner_scope: Scope | None) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether *binding* is a local of the function *owner_scope* is the body scope of, so that the
+        graph built for that function sees every store to it.
+
+        The parameters of a function whose parameter list holds an expression are bound in a scope
+        of their own standing outside the body&#39;s, so their variable scope is that one rather than
+        the body&#39;s; `Scope.closure_home` says the two belong to one call, and is what this asks.
+        &#34;&#34;&#34;
+        return (
+            binding.kind in _CANDIDATE_KINDS
+            and not binding.captured
+            and owner_scope is not None
+            and owner_scope.kind is ScopeKind.FUNCTION
+            and binding.scope.closure_home is owner_scope
+        )
+
+    def _analysable(
+        self, graph: ControlFlowGraph, binding: Binding, owner_scope: Scope | None,
+    ) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether *binding* is tracked in *graph*: either an uncaptured function-local of the graph&#39;s
+        own function (the strict store candidate) or a script-scope binding that function owns
+        (`LivenessModel.pseudo_local_owner`). The second case feeds only the live sets; it never
+        reaches `LivenessModel.is_dead_store`, which keeps the strict candidacy.
+        &#34;&#34;&#34;
+        if self._trackable(binding, owner_scope):
+            return True
+        return self.pseudo_local_owner(binding) is graph.owner</code></pre>
+</details>
+<h3>Methods</h3>
+<dl>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessModel.solve_every_graph"><code class="name flex">
+<span>def <span class="ident">solve_every_graph</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Solve the graph of every function not solved yet, as the tree stands at the version the
+models describe.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L215-L221" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def solve_every_graph(self) -&gt; None:
+    &#34;&#34;&#34;
+    Solve the graph of every function not solved yet, as the tree stands at the version the
+    models describe.
+    &#34;&#34;&#34;
+    for owner in list(self._state.due):
+        self._solving(owner)</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessModel.live_in"><code class="name flex">
+<span>def <span class="ident">live_in</span></span>(<span>self, node)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The bindings live on entry to <em>node</em> — those that may be read before being overwritten on some
+path that begins at <em>node</em>.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L223-L230" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def live_in(self, node: CfgNode) -&gt; frozenset[Binding]:
+    &#34;&#34;&#34;
+    The bindings live on entry to *node* — those that may be read before being overwritten on some
+    path that begins at *node*.
+    &#34;&#34;&#34;
+    if (solve := self._solve_of(node.graph)) is None:
+        return frozenset()
+    return solve.live_in.get(id(node), frozenset())</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessModel.live_out"><code class="name flex">
+<span>def <span class="ident">live_out</span></span>(<span>self, node)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The bindings live on exit from <em>node</em> — those that may be read on some path that leaves it,
+including the path taken if <em>node</em> throws.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L232-L239" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def live_out(self, node: CfgNode) -&gt; frozenset[Binding]:
+    &#34;&#34;&#34;
+    The bindings live on exit from *node* — those that may be read on some path that leaves it,
+    including the path taken if *node* throws.
+    &#34;&#34;&#34;
+    if (solve := self._solve_of(node.graph)) is None:
+        return frozenset()
+    return solve.live_out.get(id(node), frozenset())</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessModel.live_around"><code class="name flex">
+<span>def <span class="ident">live_around</span></span>(<span>self, element)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The bindings live on entry to or on exit from the control-flow node that evaluates
+<em>element</em>, climbing out of any expression it is nested in, or <code>None</code> when no graph places
+it. The graph does not order the parts of one node, so a binding live here may be read
+after <em>element</em> is evaluated.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L317-L328" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def live_around(self, element: Node) -&gt; frozenset[Binding] | None:
+    &#34;&#34;&#34;
+    The bindings live on entry to or on exit from the control-flow node that evaluates
+    *element*, climbing out of any expression it is nested in, or `None` when no graph places
+    it. The graph does not order the parts of one node, so a binding live here may be read
+    after *element* is evaluated.
+    &#34;&#34;&#34;
+    located = self._flow.locate(element)
+    if located is None:
+        return None
+    node = located[1]
+    return self.live_in(node) | self.live_out(node)</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessModel.node_of"><code class="name flex">
+<span>def <span class="ident">node_of</span></span>(<span>self, element)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The control-flow node standing for <em>element</em> in whichever function graph owns it, or <code>None</code> if
+<em>element</em> is not a node the graphs represent.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L330-L335" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def node_of(self, element: Node) -&gt; CfgNode | None:
+    &#34;&#34;&#34;
+    The control-flow node standing for *element* in whichever function graph owns it, or `None` if
+    *element* is not a node the graphs represent.
+    &#34;&#34;&#34;
+    return self._flow.node_of(element)</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessModel.is_dead_store"><code class="name flex">
+<span>def <span class="ident">is_dead_store</span></span>(<span>self, write)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Whether the value written to a binding at <em>write</em> is never read on any execution. Only an
+unconditional store to an uncaptured function-local <code>var</code>/<code>let</code> qualifies; a read, a compound or
+conditional write, a captured or outer binding, or a store whose value may still be read all
+return <code>False</code>, the conservative verdict. The verdict concerns the stored <em>value</em> alone: a
+caller removing the store must still preserve any side effect of the expression producing it.</p>
+<p>No store is reported while a <code>with</code> or direct <code>eval</code> lexically inside the owning function could
+read the local by name without a reference the model sees. A reflective surface elsewhere in the
+program runs in the global scope and cannot reach a local, so it does not suppress the report.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L337-L363" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def is_dead_store(self, write: JsIdentifier) -&gt; bool:
+    &#34;&#34;&#34;
+    Whether the value written to a binding at *write* is never read on any execution. Only an
+    unconditional store to an uncaptured function-local `var`/`let` qualifies; a read, a compound or
+    conditional write, a captured or outer binding, or a store whose value may still be read all
+    return `False`, the conservative verdict. The verdict concerns the stored *value* alone: a
+    caller removing the store must still preserve any side effect of the expression producing it.
+
+    No store is reported while a `with` or direct `eval` lexically inside the owning function could
+    read the local by name without a reference the model sees. A reflective surface elsewhere in the
+    program runs in the global scope and cannot reach a local, so it does not suppress the report.
+    &#34;&#34;&#34;
+    located = self._flow.locate(write)
+    if located is None:
+        return False
+    graph, node = located
+    owner_scope = self.model.function_scope(graph.owner)
+    binding, construct = self._store_target(write)
+    if binding is None or construct is None:
+        return False
+    if not self._trackable(binding, owner_scope):
+        return False
+    if self.model.reflection_can_reach(binding):
+        return False
+    if binding in self.live_out(node):
+        return False
+    return self._unobserved_within(graph, node, write, binding, construct)</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessModel.dead_stores"><code class="name flex">
+<span>def <span class="ident">dead_stores</span></span>(<span>self)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Every write identifier in the script whose stored value is dead, in source order.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L365-L374" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def dead_stores(self) -&gt; list[JsIdentifier]:
+    &#34;&#34;&#34;
+    Every write identifier in the script whose stored value is dead, in source order.
+    &#34;&#34;&#34;
+    result: list[JsIdentifier] = []
+    for node in self.model.root.walk_in_order():
+        if isinstance(node, JsIdentifier) and self._is_candidate_write(node):
+            if self.is_dead_store(node):
+                result.append(node)
+    return result</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessModel.is_dead_on_entry"><code class="name flex">
+<span>def <span class="ident">is_dead_on_entry</span></span>(<span>self, binding, function)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Whether <em>function</em> writes <em>binding</em> before reading it on every path, so no value carried into the
+call — from a previous invocation or from load — is ever observed. Answered from the liveness at
+the function's control-flow entry; a binding not tracked in <em>function</em> returns <code>False</code>.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L376-L387" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def is_dead_on_entry(self, binding: Binding, function: Node) -&gt; bool:
+    &#34;&#34;&#34;
+    Whether *function* writes *binding* before reading it on every path, so no value carried into the
+    call — from a previous invocation or from load — is ever observed. Answered from the liveness at
+    the function&#39;s control-flow entry; a binding not tracked in *function* returns `False`.
+    &#34;&#34;&#34;
+    graph = self._flow.graph_of(function)
+    if graph is None:
+        return False
+    if not self._analysable(graph, binding, self.model.function_scope(graph.owner)):
+        return False
+    return binding not in self.live_in(graph.entry)</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.analysis.liveness.LivenessModel.pseudo_local_owner"><code class="name flex">
+<span>def <span class="ident">pseudo_local_owner</span></span>(<span>self, binding)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The function whose graph tracks <em>binding</em>, a script-scope binding of <code>_PSEUDO_LOCAL_KINDS</code>,
+as one of its locals: the one function whose body holds every read of it and every site
+that stores into it (<code><a title="refinery.lib.scripts.js.analysis.model.Binding.store_sites" href="model.html#refinery.lib.scripts.js.analysis.model.Binding.store_sites">Binding.store_sites</a></code>), none at
+script scope, in the parameter list or in a function nested below it
+(<code><a title="refinery.lib.scripts.js.analysis.records.BindingRecords.one_function_holding" href="records.html#refinery.lib.scripts.js.analysis.records.BindingRecords.one_function_holding">BindingRecords.one_function_holding()</a></code>). <code>None</code> for
+every other binding.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/analysis/liveness.py#L389-L400" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def pseudo_local_owner(self, binding: Binding) -&gt; Node | None:
+    &#34;&#34;&#34;
+    The function whose graph tracks *binding*, a script-scope binding of `_PSEUDO_LOCAL_KINDS`,
+    as one of its locals: the one function whose body holds every read of it and every site
+    that stores into it (`refinery.lib.scripts.js.analysis.model.Binding.store_sites`), none at
+    script scope, in the parameter list or in a function nested below it
+    (`refinery.lib.scripts.js.analysis.records.BindingRecords.one_function_holding`). `None` for
+    every other binding.
+    &#34;&#34;&#34;
+    if not self._is_pseudo_local(binding):
+        return None
+    return self._records.one_function_holding(binding)</code></pre>
+</details>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<h1>Index</h1>
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="refinery.lib.scripts.js.analysis" href="index.html">refinery.lib.scripts.js.analysis</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="">
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.tracks_bindings" href="#refinery.lib.scripts.js.analysis.liveness.tracks_bindings">tracks_bindings</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.build_liveness" href="#refinery.lib.scripts.js.analysis.liveness.build_liveness">build_liveness</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.build_liveness_state" href="#refinery.lib.scripts.js.analysis.liveness.build_liveness_state">build_liveness_state</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.update_liveness" href="#refinery.lib.scripts.js.analysis.liveness.update_liveness">update_liveness</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.liveness_states_agree" href="#refinery.lib.scripts.js.analysis.liveness.liveness_states_agree">liveness_states_agree</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="refinery.lib.scripts.js.analysis.liveness.Solve" href="#refinery.lib.scripts.js.analysis.liveness.Solve">Solve</a></code></h4>
+</li>
+<li>
+<h4><code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessState" href="#refinery.lib.scripts.js.analysis.liveness.LivenessState">LivenessState</a></code></h4>
+<ul class="">
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessState.cache" href="#refinery.lib.scripts.js.analysis.liveness.LivenessState.cache">cache</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessState.forget" href="#refinery.lib.scripts.js.analysis.liveness.LivenessState.forget">forget</a></code></li>
+</ul>
+</li>
+<li>
+<h4><code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel">LivenessModel</a></code></h4>
+<ul class="two-column">
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.solve_every_graph" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.solve_every_graph">solve_every_graph</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.live_in" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.live_in">live_in</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.live_out" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.live_out">live_out</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.live_around" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.live_around">live_around</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.node_of" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.node_of">node_of</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.is_dead_store" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.is_dead_store">is_dead_store</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.dead_stores" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.dead_stores">dead_stores</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.is_dead_on_entry" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.is_dead_on_entry">is_dead_on_entry</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.analysis.liveness.LivenessModel.pseudo_local_owner" href="#refinery.lib.scripts.js.analysis.liveness.LivenessModel.pseudo_local_owner">pseudo_local_owner</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+<script>
+hljs.configure({languages: []})
+hljs.initHighlightingOnLoad()
+</script>
+</body>
+</html>

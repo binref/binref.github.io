@@ -1,0 +1,4091 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+<meta name="generator" content="pdoc 0.11.6" />
+<title>the refinery.lib.asn1.tree documentation</title>
+<meta name="description" content="On a Mission to Refine Binaries" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/styles/tomorrow-night-bright.min.css" rel="stylesheet">
+<style>.flex{display:flex !important}body{background-color:#0D0D0D;color:#EEEEEE;font-size:16pt}@font-face{font-family:"FixedSysEx";src:local('Fixedsys Excelsior 3.01-L2'),local('Fixedsys Excelsior 3.01'),local('FixedSysEx'),url(../../FixedSysEx.ttf) format('truetype')}code,pre,body,html{font-family:FixedSysEx,monospace}b,strong{font-weight:normal}#content{padding:20px}#sidebar{padding:1vw;overflow:hidden}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #EEEEEE;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}hr{display:none}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:1em 0 .50em 0}h3{font-size:1.4em;margin:25px 0 10px 0}h4{margin:0;font-size:105%}a{color:#EE8080;text-decoration:none;transition:color .3s ease-in-out}a:hover{color:#EEEEEE}// .title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#BB4040}pre code{background:#000000;display:block;padding:1px 0px 4px 0px;line-height:100%}code{background:#000000;padding:1px 0px;overflow-wrap:break-word}h1 code{background:transparent}pre{background:#000000;border:0;border-top:1px solid #EEEEEE;border-bottom:1px solid #EEEEEE;margin:1em 0;padding:1ex;overflow-x:auto}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index ul{list-style-type:square;padding:0}// #index h4{font-weight:bold}#index h4 + ul{margin-bottom:.6em}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 10px}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#000000;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#0D0D0D}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#EEEEEE;border-left:5px solid #EEEEEE;padding-left:1em}.inheritance em{font-style:normal}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{overflow:visible}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1ch}img{max-width:100%}.admonition{padding:.1em .5em;margin-bottom:1em}.admonition.note,.admonition.info,.admonition.todo,.admonition.versionadded,.admonition.important,.admonition.tip,.admonition.hint{background:#054000}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#998800}.admonition.error,.admonition.danger,.admonition.caution{background:#300000}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%}#content{width:70%;max-width:100ch;padding:1vw}main{display:flex;flex-direction:row;justify-content:flex-end}.toc ul ul,#index ul{padding-left:1.5em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #EEEEEE;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>refinery.lib.asn1.tree</code></h1>
+</header>
+<section id="section-intro">
+<p>Reads BER and DER encoded bytes into a tree of <code><a title="refinery.lib.asn1.tree.Node" href="#refinery.lib.asn1.tree.Node">Node</a></code> objects that record where each element sits in
+the input. Reading never raises: an element whose bytes are damaged is kept and carries a <code><a title="refinery.lib.asn1.tree.Problem" href="#refinery.lib.asn1.tree.Problem">Problem</a></code>,
+and reading continues wherever the bytes allow. Bounds on tag numbers, lengths, depth and the number
+of elements keep the cost linear in the size of the input. <code><a title="refinery.lib.asn1.tree.Extents" href="#refinery.lib.asn1.tree.Extents">Extents</a></code> says at every offset of an
+input whether one whole element starts there, at a cost linear in the size of the input up to a
+logarithmic factor.</p>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L1-L782" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">&#34;&#34;&#34;
+Reads BER and DER encoded bytes into a tree of `Node` objects that record where each element sits in
+the input. Reading never raises: an element whose bytes are damaged is kept and carries a `Problem`,
+and reading continues wherever the bytes allow. Bounds on tag numbers, lengths, depth and the number
+of elements keep the cost linear in the size of the input. `Extents` says at every offset of an
+input whether one whole element starts there, at a cost linear in the size of the input up to a
+logarithmic factor.
+&#34;&#34;&#34;
+from __future__ import annotations
+
+import enum
+
+from typing import Generator, Iterator, NamedTuple, TypeAlias
+
+MAX_TAG_BYTES = 4
+&#34;&#34;&#34;
+The most continuation bytes that a tag number may have after its first byte.
+&#34;&#34;&#34;
+MAX_LENGTH_BYTES = 8
+&#34;&#34;&#34;
+The most bytes that a length in long form may have.
+&#34;&#34;&#34;
+MAX_DEPTH = 100
+&#34;&#34;&#34;
+The depth below which no constructed element is read.
+&#34;&#34;&#34;
+MAX_NODES = 1_000_000
+&#34;&#34;&#34;
+The most elements that are read from one input, including declared contents.
+&#34;&#34;&#34;
+
+TAG_CLASS_NAMES = (&#39;universal&#39;, &#39;application&#39;, &#39;context&#39;, &#39;private&#39;)
+
+
+class Problem(enum.Enum):
+    &#34;&#34;&#34;
+    What can be wrong with an element: with its header or its place in the input, with the value
+    its contents encode, or with its place in a schema.
+    &#34;&#34;&#34;
+    TRUNCATED_TAG = &#39;truncated tag&#39;
+    TAG_TOO_LONG = &#39;tag number too long&#39;
+    TRUNCATED_LENGTH = &#39;truncated length&#39;
+    LENGTH_TOO_LONG = &#39;length too long&#39;
+    CUT = &#39;contents cut at the end of the parent&#39;
+    EOC_IN_DEFINITE = &#39;end of contents inside definite contents&#39;
+    INDEFINITE_PRIMITIVE = &#39;indefinite length on a primitive&#39;
+    MISSING_EOC = &#39;missing end of contents&#39;
+    TOO_DEEP = &#39;too deep&#39;
+    BUDGET = &#39;node budget exhausted&#39;
+    LENGTH_CONFLICT = &#39;length disagrees with contents&#39;
+    BOOLEAN_SIZE = &#39;BOOLEAN not one byte&#39;
+    EMPTY_INTEGER = &#39;empty INTEGER&#39;
+    NULL_CONTENTS = &#39;NULL with contents&#39;
+    BAD_OID = &#39;malformed OBJECT IDENTIFIER&#39;
+    BAD_BIT_STRING = &#39;malformed BIT STRING&#39;
+    UNDECODABLE = &#39;string its encoding cannot decode&#39;
+    MALFORMED_TIME = &#39;malformed time&#39;
+    BAD_PIECE = &#39;piece of a constructed string of another type&#39;
+    CONSTRUCTED_PRIMITIVE = &#39;constructed encoding of a primitive type&#39;
+    PRIMITIVE_CONSTRUCTED = &#39;primitive encoding of a constructed type&#39;
+    FIELD_MISSING = &#39;field missing&#39;
+    UNEXPECTED_ELEMENT = &#39;element that fits no field&#39;
+    ELEMENT_OF_ANOTHER_TYPE = &#39;element of another type&#39;
+    NO_ALTERNATIVE = &#39;element that fits no alternative&#39;
+    EXPLICIT_COUNT = &#39;explicit tag around other than one element&#39;
+    NOT_ONE_ELEMENT = &#39;declared contents that are not one element&#39;
+
+
+CUT_PROBLEMS = frozenset({
+    Problem.TRUNCATED_TAG,
+    Problem.TRUNCATED_LENGTH,
+    Problem.CUT,
+})
+&#34;&#34;&#34;
+The problems of an element that runs past the end of its parent.
+&#34;&#34;&#34;
+
+
+def packed_tag(tag_class: int, constructed: bool, number: int) -&gt; int:
+    &#34;&#34;&#34;
+    The tag of an element as `Node.tag` stores it.
+    &#34;&#34;&#34;
+    return number &lt;&lt; 3 | tag_class &lt;&lt; 1 | int(constructed)
+
+
+class Budget:
+    &#34;&#34;&#34;
+    The number of elements that may still be read from one input.
+    &#34;&#34;&#34;
+    __slots__ = &#39;left&#39;,
+
+    def __init__(self, left: int = MAX_NODES):
+        self.left = left
+
+
+class Node:
+    &#34;&#34;&#34;
+    One element of the input: its tag, where it starts, the length of its header, the length of
+    its contents, and the length of its end-of-contents marker (2 for an indefinite length that
+    was closed, 0 otherwise). Constructed elements that were read have their children; primitive
+    elements have none. The `depth` of the outermost element is zero. An element whose bytes are
+    damaged has a `problem`. The flag `conflict` is set when the last child of one of the children
+    runs past the end of that child, so that its length disagrees with its contents. What was read
+    from contents that a schema declares to hold an encoding is kept in `declared`.
+    &#34;&#34;&#34;
+    __slots__ = (
+        &#39;tag&#39;,
+        &#39;start&#39;,
+        &#39;head&#39;,
+        &#39;size&#39;,
+        &#39;tail&#39;,
+        &#39;children&#39;,
+        &#39;problem&#39;,
+        &#39;depth&#39;,
+        &#39;conflict&#39;,
+        &#39;declared&#39;,
+    )
+
+    def __init__(
+        self,
+        tag: int,
+        start: int,
+        head: int,
+        size: int,
+        tail: int,
+        children: list[Node] | None,
+        problem: Problem | None,
+        depth: int,
+    ):
+        self.tag = tag
+        self.start = start
+        self.head = head
+        self.size = size
+        self.tail = tail
+        self.children = children
+        self.problem = problem
+        self.depth = depth
+        self.conflict = False
+        self.declared: Contents | None = None
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3
+
+    @property
+    def body(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents start.
+        &#34;&#34;&#34;
+        return self.start + self.head
+
+    @property
+    def stop(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents end.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size
+
+    @property
+    def end(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the element ends.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size + self.tail
+
+    def __repr__(self):
+        return (
+            F&#39;&lt;{TAG_CLASS_NAMES[self.tag_class]}-{self.number} at {self.start}: &#39;
+            F&#39;{self.head}+{self.size}+{self.tail}{F&#34; {self.problem.value}&#34; if self.problem else &#34;&#34;}&gt;&#39;
+        )
+
+
+class Contents(NamedTuple):
+    &#34;&#34;&#34;
+    The element that the contents of a string element hold after `skip` leading bytes, or `None`
+    unless they hold exactly one whole element, and the buffer that its offsets refer to. The
+    contents of a constructed string are its pieces joined in a buffer of their own; `pieces` then
+    gives where each piece starts in that buffer and in the buffer of the string.
+    &#34;&#34;&#34;
+    skip: int
+    buffer: memoryview
+    element: Node | None
+    pieces: tuple[list[int], list[int]] | None
+
+
+_Header: TypeAlias = &#39;tuple[int, int, int, bool, Problem | None]&#39;
+
+
+def _header(view: memoryview, pos: int, end: int) -&gt; _Header:
+    &#34;&#34;&#34;
+    Reads the header of the element at `pos` within the input up to `end`. Returns the tag as
+    `Node.tag` stores it, the length of the header, the length of the contents (-1 for an
+    indefinite length), whether the header is an end-of-contents marker, which it is exactly when
+    it is the two bytes `00 00`, and the problem that the header alone decides. The tag is zero
+    when the tag itself is damaged.
+    &#34;&#34;&#34;
+    start = pos
+    first = view[pos]
+    pos += 1
+    number = first &amp; 0x1F
+    if number == 0x1F:
+        number = 0
+        for _ in range(MAX_TAG_BYTES + 1):
+            if pos &gt;= end:
+                return 0, pos - start, 0, False, Problem.TRUNCATED_TAG
+            byte = view[pos]
+            pos += 1
+            number = number &lt;&lt; 7 | byte &amp; 0x7F
+            if not byte &amp; 0x80:
+                break
+        else:
+            return 0, pos - start, 0, False, Problem.TAG_TOO_LONG
+    tag = number &lt;&lt; 3 | first &gt;&gt; 5
+    if pos &gt;= end:
+        return tag, pos - start, 0, False, Problem.TRUNCATED_LENGTH
+    size = view[pos]
+    pos += 1
+    if size &amp; 0x80:
+        count = size &amp; 0x7F
+        if count == 0:
+            if not first &amp; 0x20:
+                return tag, pos - start, -1, False, Problem.INDEFINITE_PRIMITIVE
+            size = -1
+        elif count &gt; MAX_LENGTH_BYTES:
+            return tag, pos - start, 0, False, Problem.LENGTH_TOO_LONG
+        elif pos + count &gt; end:
+            return tag, pos - start, 0, False, Problem.TRUNCATED_LENGTH
+        else:
+            size = int.from_bytes(view[pos:pos + count], &#39;big&#39;)
+            pos += count
+    head = pos - start
+    return tag, head, size, head == 2 and first == 0 and size == 0, None
+
+
+def _read(
+    view: memoryview,
+    pos: int,
+    end: int,
+    depth: int,
+    out: list[Node],
+    budget: Budget,
+    indefinite: bool = False,
+    once: bool = False,
+    headers: Headers | None = None,
+) -&gt; tuple[int, bool, bool]:
+    &#34;&#34;&#34;
+    Reads elements from `pos` up to `end` into `out`, one if `once` is set. When `headers` are
+    given, elements are read without their children, and the end of an element of indefinite
+    length is found from them. Returns the offset where reading stopped, whether it stopped at an
+    end-of-contents marker, and whether one of the elements read has a last child that runs past
+    its end.
+    &#34;&#34;&#34;
+    conflict = False
+    while pos &lt; end:
+        start = pos
+        if budget.left &lt;= 0:
+            out.append(Node(0, start, 0, end - start, 0, None, Problem.BUDGET, depth))
+            return end, False, conflict
+        budget.left -= 1
+        first = view[pos]
+        if first &amp; 0x1F != 0x1F and pos + 1 &lt; end and (size := view[pos + 1]) &lt; 0x80:
+            tag = (first &amp; 0x1F) &lt;&lt; 3 | first &gt;&gt; 5
+            head = 2
+            marker = not first and not size
+        else:
+            tag, head, size, marker, problem = _header(view, pos, end)
+            if problem is not None:
+                rest = end - pos - head if size &lt; 0 else 0
+                out.append(Node(tag, start, head, rest, 0, None, problem, depth))
+                return end, False, conflict
+        pos += head
+        if marker:
+            if indefinite:
+                return pos, True, conflict
+            out.append(Node(tag, start, head, 0, 0, None, Problem.EOC_IN_DEFINITE, depth))
+            if once:
+                return pos, False, conflict
+            continue
+        constructed = first &amp; 0x20
+        if size &lt; 0:
+            if depth &gt;= MAX_DEPTH:
+                out.append(Node(tag, start, head, end - pos, 0, None, Problem.TOO_DEEP, depth))
+                return end, False, conflict
+            if headers is None:
+                children = []
+                stop, closed, inner = _read(view, pos, end, depth + 1, children, budget, True)
+            else:
+                children = None
+                stop, closed = headers.run(pos, depth + 1)
+                inner = False
+            if closed:
+                node = Node(tag, start, head, stop - 2 - pos, 2, children, None, depth)
+            else:
+                node = Node(tag, start, head, stop - pos, 0, children, Problem.MISSING_EOC, depth)
+            node.conflict = inner
+            out.append(node)
+            if not closed:
+                return end, False, conflict
+            pos = stop
+            if once:
+                return pos, False, conflict
+            continue
+        stop = pos + size
+        problem = None
+        if stop &gt; end:
+            stop, problem = end, Problem.CUT
+        if constructed:
+            if depth &gt;= MAX_DEPTH:
+                out.append(Node(tag, start, head, stop - pos, 0, None, Problem.TOO_DEEP, depth))
+                return end, False, conflict
+            if headers is not None:
+                out.append(Node(tag, start, head, stop - pos, 0, None, problem, depth))
+                return stop, False, conflict
+            children = []
+            inner = _read(view, pos, stop, depth + 1, children, budget)[2]
+            node = Node(tag, start, head, stop - pos, 0, children, problem, depth)
+            node.conflict = inner
+            if problem is None and children and children[-1].problem in CUT_PROBLEMS:
+                conflict = True
+            out.append(node)
+        else:
+            out.append(Node(tag, start, head, stop - pos, 0, None, problem, depth))
+        if problem is not None:
+            return end, False, conflict
+        pos = stop
+        if once:
+            return pos, False, conflict
+    return pos, False, conflict
+
+
+def parse(
+    view: memoryview,
+    start: int = 0,
+    end: int | None = None,
+    depth: int = 0,
+    budget: Budget | None = None,
+) -&gt; Node | None:
+    &#34;&#34;&#34;
+    Reads the element at `start`, within the input up to `end`; returns `None` when there are no
+    bytes to read. The depth of the element and the budget of elements may be given to continue
+    the bounds of an enclosing input.
+    &#34;&#34;&#34;
+    if end is None:
+        end = len(view)
+    if start &gt;= end:
+        return None
+    out: list[Node] = []
+    _read(view, start, end, depth, out, Budget() if budget is None else budget, once=True)
+    return out[0]
+
+
+class Headers:
+    &#34;&#34;&#34;
+    Elements of an input read from their headers within its first `end` bytes. An element has no
+    children; where one of indefinite length ends is found from the headers of the elements in its
+    contents. Each offset is read once at each depth, so that the elements of the same contents
+    are read once however many of them are looked at.
+    &#34;&#34;&#34;
+    __slots__ = &#39;view&#39;, &#39;end&#39;, &#39;budget&#39;, &#39;nodes&#39;, &#39;runs&#39;
+
+    def __init__(self, view: memoryview, end: int, budget: Budget):
+        self.view = view
+        self.end = end
+        self.budget = budget
+        self.nodes: dict[tuple[int, int], Node] = {}
+        self.runs: dict[tuple[int, int], tuple[int, bool]] = {}
+
+    def at(self, start: int, depth: int) -&gt; Node:
+        &#34;&#34;&#34;
+        The element at `start` of the given depth.
+        &#34;&#34;&#34;
+        if (node := self.nodes.get((start, depth))) is None:
+            out: list[Node] = []
+            _read(self.view, start, self.end, depth, out, self.budget, once=True, headers=self)
+            node = self.nodes[start, depth] = out[0]
+        return node
+
+    def run(self, start: int, depth: int) -&gt; tuple[int, bool]:
+        &#34;&#34;&#34;
+        Where the contents of an element of indefinite length that start at `start` stop, with
+        elements of the given depth, and whether an end-of-contents marker closes them.
+        &#34;&#34;&#34;
+        runs = self.runs
+        nodes = self.nodes
+        path: list[int] = []
+        position = start
+        while (result := runs.get((position, depth))) is None:
+            if position &gt;= self.end:
+                result = position, False
+                break
+            path.append(position)
+            out: list[Node] = []
+            stop, closed, _ = _read(self.view, position, self.end, depth, out, self.budget, True, True, self)
+            if closed:
+                result = stop, True
+                break
+            nodes[position, depth] = out[0]
+            position = stop
+        for position in path:
+            runs[position, depth] = result
+        return result
+
+
+def first_problem(node: Node) -&gt; Problem | None:
+    &#34;&#34;&#34;
+    The problem of the element, or else of the first element inside it that has one.
+    &#34;&#34;&#34;
+    stack = [node]
+    while stack:
+        node = stack.pop()
+        if (problem := node.problem) is not None:
+            return problem
+        if node.children:
+            stack.extend(reversed(node.children))
+    return None
+
+
+def damaged(node: Node) -&gt; bool:
+    &#34;&#34;&#34;
+    Whether the element or any element inside it has a problem.
+    &#34;&#34;&#34;
+    return first_problem(node) is not None
+
+
+class Extent(NamedTuple):
+    &#34;&#34;&#34;
+    Where a whole element sits in the input: where it starts and ends, its tag as `Node.tag` stores
+    it, and where its contents start and stop.
+    &#34;&#34;&#34;
+    start: int
+    end: int
+    tag: int
+    body: int
+    stop: int
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3
+
+
+class _Reached(NamedTuple):
+    target: int
+    height: int
+    elements: int
+
+
+class _Blocked(NamedTuple):
+    frontier: int
+
+
+_BLOCK_BITS = 12
+_BLOCK_MASK = (1 &lt;&lt; _BLOCK_BITS) - 1
+
+_KIND_MASK = 3
+_WHOLE = 1
+_BROKEN = 2
+_MARKER = 3
+_REACHED = 1
+_BLOCKED = 2
+
+_HEIGHT_SHIFT = 2
+_HEIGHT_MASK = 0x7F
+_COUNT_SHIFT = 9
+_COUNT_MASK = 0x1FFFFF
+_DISTANCE_SHIFT = 30
+
+
+def _packed(kind: int, height: int, count: int, distance: int) -&gt; int:
+    return kind | height &lt;&lt; _HEIGHT_SHIFT | count &lt;&lt; _COUNT_SHIFT | distance &lt;&lt; _DISTANCE_SHIFT
+
+
+def _claimed_end(pos: int, header: _Header) -&gt; int | None:
+    _, head, size, marker, problem = header
+    if problem is not None or marker or size &lt; 0:
+        return None
+    return pos + head + size
+
+
+_Contents: TypeAlias = &#39;Generator[tuple[int, _Contents], None, None]&#39;
+
+
+class Extents:
+    &#34;&#34;&#34;
+    Says at any offset of an input whether one whole element starts there: an element that `parse`
+    reads from that offset, within the whole input and with the given budget of elements, without
+    a problem in it or in any element inside it. Each offset is judged at most once and on its own
+    terms, and what it holds is remembered: whether a whole element starts there, where it
+    ends, how many constructed levels it nests and how many elements it counts. Elements that
+    follow each other form chains, and skip pointers along the chains check the contents of an
+    element without walking elements again, so that asking at every offset costs time linear in
+    the size of the input, up to a logarithmic factor. Questions are expected at increasing
+    offsets: what is remembered about offsets well below a question is dropped, and asking below
+    it again reads those offsets again.
+    &#34;&#34;&#34;
+    __slots__ = &#39;view&#39;, &#39;budget&#39;, &#39;_size&#39;, &#39;_blocks&#39;, &#39;_floor&#39;, &#39;_width&#39;, &#39;_lane&#39;, &#39;_top&#39;
+
+    def __init__(self, data: bytes | bytearray | memoryview, budget: int = MAX_NODES):
+        if not 0 &lt;= budget &lt;= MAX_NODES:
+            raise ValueError(F&#39;The budget of elements must lie between 0 and {MAX_NODES}.&#39;)
+        self.view = view = memoryview(data)
+        self.budget = budget
+        self._size = size = len(view)
+        self._blocks: dict[int, dict[int, int]] = {}
+        self._floor = 0
+        self._width = width = _DISTANCE_SHIFT + (size + 2).bit_length()
+        self._lane = (1 &lt;&lt; width) - 1
+        self._top = size.bit_length()
+
+    def whole(self, pos: int) -&gt; Extent | None:
+        &#34;&#34;&#34;
+        The whole element at `pos`, or `None` when none starts there.
+        &#34;&#34;&#34;
+        if not 0 &lt;= pos &lt; self._size:
+            return None
+        self._forget(pos)
+        entry = self._read(pos)
+        if entry &amp; _KIND_MASK != _WHOLE:
+            return None
+        return self._extent(pos, entry)
+
+    def children(self, extent: Extent) -&gt; Iterator[Extent]:
+        &#34;&#34;&#34;
+        The elements in the contents of a whole element that `whole` gave; none for a primitive
+        element. A record that is not a whole element of this input is refused.
+        &#34;&#34;&#34;
+        start = extent.start
+        entry = self._read(start) if 0 &lt;= start &lt; self._size else _BROKEN
+        if entry &amp; _KIND_MASK != _WHOLE or self._extent(start, entry) != extent:
+            raise ValueError(F&#39;The element at {start} is not a whole element of this input.&#39;)
+        if not extent.constructed:
+            return
+        pos = extent.body
+        while pos &lt; extent.stop:
+            entry = self._read(pos)
+            if entry &amp; _KIND_MASK != _WHOLE:
+                raise ValueError(F&#39;The element at {extent.start} is not a whole element of this input.&#39;)
+            child = self._extent(pos, entry)
+            yield child
+            pos = child.end
+
+    def _extent(self, pos: int, entry: int) -&gt; Extent:
+        end = pos + (entry &gt;&gt; _DISTANCE_SHIFT)
+        tag, head, size, _, _ = _header(self.view, pos, self._size)
+        return Extent(pos, end, tag, pos + head, end if size &gt;= 0 else end - 2)
+
+    def _entry(self, pos: int) -&gt; int:
+        if pos &gt;= self._size:
+            return _BROKEN
+        block = self._blocks.get(pos &gt;&gt; _BLOCK_BITS)
+        if block is None:
+            return 0
+        return block.get(pos &amp; _BLOCK_MASK, 0) &amp; self._lane
+
+    def _store(self, pos: int, entry: int):
+        blocks = self._blocks
+        key = pos &gt;&gt; _BLOCK_BITS
+        if (block := blocks.get(key)) is None:
+            block = blocks[key] = {}
+            if key &lt; self._floor:
+                self._floor = key
+        block[pos &amp; _BLOCK_MASK] = entry
+
+    def _store_whole(self, pos: int, end: int, height: int, count: int):
+        if height &gt; MAX_DEPTH or count &gt; self.budget:
+            self._store(pos, _BROKEN)
+        else:
+            self._store(pos, _packed(_WHOLE, height, count, end - pos))
+
+    def _level(self, pos: int, entry: int) -&gt; int:
+        if entry &amp; _KIND_MASK != _WHOLE:
+            return self._top
+        return (pos ^ (pos + (entry &gt;&gt; _DISTANCE_SHIFT))).bit_length() - 1
+
+    def _forget(self, pos: int):
+        floor = pos &gt;&gt; _BLOCK_BITS
+        if floor &lt;= self._floor:
+            return
+        blocks = self._blocks
+        if floor - self._floor &gt; len(blocks):
+            for key in [key for key in blocks if key &lt; floor]:
+                del blocks[key]
+        else:
+            for key in range(self._floor, floor):
+                blocks.pop(key, None)
+        self._floor = floor
+
+    def _read(self, pos: int) -&gt; int:
+        &#34;&#34;&#34;
+        Judges the element at `pos` and every element that its judgement needs, and returns what
+        is known about it. Each element waits for the one it needs, which lies inside it; when
+        more than `MAX_DEPTH` elements wait, the one that waits longest nests too deep to be whole.
+        &#34;&#34;&#34;
+        if entry := self._entry(pos):
+            return entry
+        contents = self._judge(pos, _header(self.view, pos, self._size))
+        if contents is not None:
+            waiting = [(pos, contents)]
+            while waiting:
+                need = next(waiting[-1][1], None)
+                if need is None:
+                    waiting.pop()
+                    continue
+                if len(waiting) &gt; MAX_DEPTH:
+                    bottom, judge = waiting.pop(0)
+                    judge.close()
+                    self._store(bottom, _BROKEN)
+                waiting.append(need)
+        return self._entry(pos)
+
+    def _judge(self, pos: int, header: _Header) -&gt; _Contents | None:
+        &#34;&#34;&#34;
+        Judges the element at `pos` from its header when the header decides; otherwise returns
+        the judge of its contents, which decides it once it has run.
+        &#34;&#34;&#34;
+        tag, head, length, marker, problem = header
+        if problem is not None:
+            self._store(pos, _BROKEN)
+        elif marker:
+            self._store(pos, _MARKER)
+        elif length &lt; 0:
+            return self._contents(pos, pos + head, None)
+        elif (end := pos + head + length) &gt; self._size:
+            self._store(pos, _BROKEN)
+        elif tag &amp; 1:
+            return self._contents(pos, pos + head, end)
+        else:
+            self._store_whole(pos, end, 0, 1)
+        return None
+
+    def _contents(self, pos: int, body: int, end: int | None) -&gt; _Contents:
+        if end is None:
+            stop, height, count = yield from self._search(body, self._size + 1)
+            if self._entry(stop) &amp; _KIND_MASK == _MARKER:
+                self._store_whole(pos, stop + 2, height + 1, count + 2)
+                return
+        else:
+            stop, height, count = yield from self._search(body, end)
+            if stop == end:
+                self._store_whole(pos, end, height + 1, count + 1)
+                return
+        self._store(pos, _BROKEN)
+
+    def _search(self, start: int, limit: int) -&gt; Generator[tuple[int, _Contents], None, tuple[int, int, int]]:
+        &#34;&#34;&#34;
+        Follows the chain of elements from `start`. Returns the first offset on it at or past
+        `limit`, or the first one before it where no whole element starts, with the greatest
+        height and the count of the elements passed. An element whose header claims an end past
+        `limit` is not read; its claimed end is returned.
+        &#34;&#34;&#34;
+        budget = self.budget
+        cap = budget + 1
+        here = start
+        height = count = level = 0
+        while here &lt; limit:
+            entry = self._entry(here)
+            if not entry:
+                header = _header(self.view, here, self._size)
+                claimed = _claimed_end(here, header)
+                if claimed is not None and claimed &gt; limit:
+                    return claimed, height, count
+                if (contents := self._judge(here, header)) is not None:
+                    yield here, contents
+                entry = self._entry(here)
+            if entry &amp; _KIND_MASK != _WHOLE or count &gt; budget:
+                return here, height, count
+            level = min(self._level(here, entry), level + 1)
+            reached = None
+            while level &gt; 0:
+                pointer = yield from self._pointer(here, entry, level, limit)
+                if isinstance(pointer, _Reached) and pointer.target &lt;= limit:
+                    reached = pointer
+                    break
+                level -= 1
+            if reached is not None:
+                height = max(height, reached.height)
+                count = min(cap, count + reached.elements)
+                here = reached.target
+            else:
+                height = max(height, entry &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK)
+                count = min(cap, count + (entry &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK))
+                here += entry &gt;&gt; _DISTANCE_SHIFT
+        return here, height, count
+
+    def _pointer(
+        self,
+        pos: int,
+        entry: int,
+        level: int,
+        limit: int,
+    ) -&gt; Generator[tuple[int, _Contents], None, _Reached | _Blocked]:
+        &#34;&#34;&#34;
+        Finds the first element after the whole element at `pos` on its chain whose level is at
+        least `level`, where the level of an element is the highest bit in which the offsets of
+        its start and end differ, and a root, where no whole element starts, has every level. The
+        result carries the greatest height and the count of the elements from `pos` up to it. It
+        is blocked when that element lies at or past `limit`, or past an element whose header
+        claims an end past `limit`. Between two elements of a level above `level` on a chain lies
+        at most one of `level`, so the pointer is found from at most two of the level below. A
+        reached pointer is kept in the slot of its level unless it leads to the next element; a
+        blocked one keeps its frontier, the greatest limit for which it stays blocked, and is found
+        again when a later search reaches past it.
+        &#34;&#34;&#34;
+        lane = self._lane
+        shift = self._width * level
+        block = self._blocks[pos &gt;&gt; _BLOCK_BITS]
+        offset = pos &amp; _BLOCK_MASK
+        slot = block[offset] &gt;&gt; shift &amp; lane
+        kind = slot &amp; _KIND_MASK
+        if kind == _REACHED:
+            return _Reached(
+                pos + (slot &gt;&gt; _DISTANCE_SHIFT),
+                slot &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK,
+                slot &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK,
+            )
+        if kind == _BLOCKED and limit &lt;= pos + (slot &gt;&gt; _DISTANCE_SHIFT):
+            return _Blocked(pos + (slot &gt;&gt; _DISTANCE_SHIFT))
+        height = entry &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK
+        count = entry &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK
+        following = pos + (entry &gt;&gt; _DISTANCE_SHIFT)
+        if following &lt; limit and (known := self._entry(following)) and self._level(following, known) &gt;= level:
+            return _Reached(following, height, count)
+        if level == 1:
+            here = following
+        else:
+            lower = yield from self._pointer(pos, entry, level - 1, limit)
+            if isinstance(lower, _Blocked):
+                return self._block(pos, level, lower.frontier)
+            here, height, count = lower
+        cap = self.budget + 1
+        while True:
+            if here &gt;= limit:
+                return self._block(pos, level, here)
+            here_entry = self._entry(here)
+            if not here_entry:
+                header = _header(self.view, here, self._size)
+                claimed = _claimed_end(here, header)
+                if claimed is not None and claimed &gt; limit:
+                    return self._block(pos, level, claimed - 1)
+                if (contents := self._judge(here, header)) is not None:
+                    yield here, contents
+                here_entry = self._entry(here)
+            if self._level(here, here_entry) &gt;= level:
+                if here != following:
+                    slots = block[offset] &amp; ~(lane &lt;&lt; shift)
+                    block[offset] = slots | _packed(_REACHED, height, count, here - pos) &lt;&lt; shift
+                return _Reached(here, height, count)
+            if level == 1:
+                height = max(height, here_entry &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK)
+                count = min(cap, count + (here_entry &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK))
+                here += here_entry &gt;&gt; _DISTANCE_SHIFT
+                continue
+            lower = yield from self._pointer(here, here_entry, level - 1, limit)
+            if isinstance(lower, _Blocked):
+                return self._block(pos, level, lower.frontier)
+            height = max(height, lower.height)
+            count = min(cap, count + lower.elements)
+            here = lower.target
+
+    def _block(self, pos: int, level: int, frontier: int) -&gt; _Blocked:
+        frontier = min(frontier, self._size + 1)
+        shift = self._width * level
+        block = self._blocks[pos &gt;&gt; _BLOCK_BITS]
+        offset = pos &amp; _BLOCK_MASK
+        slots = block[offset] &amp; ~(self._lane &lt;&lt; shift)
+        block[offset] = slots | _packed(_BLOCKED, 0, 0, frontier - pos) &lt;&lt; shift
+        return _Blocked(frontier)</code></pre>
+</details>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-variables">Global variables</h2>
+<dl>
+<dt id="refinery.lib.asn1.tree.MAX_TAG_BYTES"><code class="name">var <span class="ident">MAX_TAG_BYTES</span></code></dt>
+<dd>
+<section class="desc"><p>The most continuation bytes that a tag number may have after its first byte.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.MAX_LENGTH_BYTES"><code class="name">var <span class="ident">MAX_LENGTH_BYTES</span></code></dt>
+<dd>
+<section class="desc"><p>The most bytes that a length in long form may have.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.MAX_DEPTH"><code class="name">var <span class="ident">MAX_DEPTH</span></code></dt>
+<dd>
+<section class="desc"><p>The depth below which no constructed element is read.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.MAX_NODES"><code class="name">var <span class="ident">MAX_NODES</span></code></dt>
+<dd>
+<section class="desc"><p>The most elements that are read from one input, including declared contents.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.CUT_PROBLEMS"><code class="name">var <span class="ident">CUT_PROBLEMS</span></code></dt>
+<dd>
+<section class="desc"><p>The problems of an element that runs past the end of its parent.</p></section>
+</dd>
+</dl>
+</section>
+<section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="refinery.lib.asn1.tree.packed_tag"><code class="name flex">
+<span>def <span class="ident">packed_tag</span></span>(<span>tag_class, constructed, number)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The tag of an element as <code><a title="refinery.lib.asn1.tree.Node.tag" href="#refinery.lib.asn1.tree.Node.tag">Node.tag</a></code> stores it.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L79-L83" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def packed_tag(tag_class: int, constructed: bool, number: int) -&gt; int:
+    &#34;&#34;&#34;
+    The tag of an element as `Node.tag` stores it.
+    &#34;&#34;&#34;
+    return number &lt;&lt; 3 | tag_class &lt;&lt; 1 | int(constructed)</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.parse"><code class="name flex">
+<span>def <span class="ident">parse</span></span>(<span>view, start=0, end=None, depth=0, budget=None)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Reads the element at <code>start</code>, within the input up to <code>end</code>; returns <code>None</code> when there are no
+bytes to read. The depth of the element and the budget of elements may be given to continue
+the bounds of an enclosing input.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L339-L357" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def parse(
+    view: memoryview,
+    start: int = 0,
+    end: int | None = None,
+    depth: int = 0,
+    budget: Budget | None = None,
+) -&gt; Node | None:
+    &#34;&#34;&#34;
+    Reads the element at `start`, within the input up to `end`; returns `None` when there are no
+    bytes to read. The depth of the element and the budget of elements may be given to continue
+    the bounds of an enclosing input.
+    &#34;&#34;&#34;
+    if end is None:
+        end = len(view)
+    if start &gt;= end:
+        return None
+    out: list[Node] = []
+    _read(view, start, end, depth, out, Budget() if budget is None else budget, once=True)
+    return out[0]</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.first_problem"><code class="name flex">
+<span>def <span class="ident">first_problem</span></span>(<span>node)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The problem of the element, or else of the first element inside it that has one.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L412-L423" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def first_problem(node: Node) -&gt; Problem | None:
+    &#34;&#34;&#34;
+    The problem of the element, or else of the first element inside it that has one.
+    &#34;&#34;&#34;
+    stack = [node]
+    while stack:
+        node = stack.pop()
+        if (problem := node.problem) is not None:
+            return problem
+        if node.children:
+            stack.extend(reversed(node.children))
+    return None</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.damaged"><code class="name flex">
+<span>def <span class="ident">damaged</span></span>(<span>node)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Whether the element or any element inside it has a problem.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L426-L430" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def damaged(node: Node) -&gt; bool:
+    &#34;&#34;&#34;
+    Whether the element or any element inside it has a problem.
+    &#34;&#34;&#34;
+    return first_problem(node) is not None</code></pre>
+</details>
+</dd>
+</dl>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="refinery.lib.asn1.tree.Problem"><code class="flex name class">
+<span>class <span class="ident">Problem</span></span>
+<span>(</span><span>*args, **kwds)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>What can be wrong with an element: with its header or its place in the input, with the value
+its contents encode, or with its place in a schema.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L35-L66" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Problem(enum.Enum):
+    &#34;&#34;&#34;
+    What can be wrong with an element: with its header or its place in the input, with the value
+    its contents encode, or with its place in a schema.
+    &#34;&#34;&#34;
+    TRUNCATED_TAG = &#39;truncated tag&#39;
+    TAG_TOO_LONG = &#39;tag number too long&#39;
+    TRUNCATED_LENGTH = &#39;truncated length&#39;
+    LENGTH_TOO_LONG = &#39;length too long&#39;
+    CUT = &#39;contents cut at the end of the parent&#39;
+    EOC_IN_DEFINITE = &#39;end of contents inside definite contents&#39;
+    INDEFINITE_PRIMITIVE = &#39;indefinite length on a primitive&#39;
+    MISSING_EOC = &#39;missing end of contents&#39;
+    TOO_DEEP = &#39;too deep&#39;
+    BUDGET = &#39;node budget exhausted&#39;
+    LENGTH_CONFLICT = &#39;length disagrees with contents&#39;
+    BOOLEAN_SIZE = &#39;BOOLEAN not one byte&#39;
+    EMPTY_INTEGER = &#39;empty INTEGER&#39;
+    NULL_CONTENTS = &#39;NULL with contents&#39;
+    BAD_OID = &#39;malformed OBJECT IDENTIFIER&#39;
+    BAD_BIT_STRING = &#39;malformed BIT STRING&#39;
+    UNDECODABLE = &#39;string its encoding cannot decode&#39;
+    MALFORMED_TIME = &#39;malformed time&#39;
+    BAD_PIECE = &#39;piece of a constructed string of another type&#39;
+    CONSTRUCTED_PRIMITIVE = &#39;constructed encoding of a primitive type&#39;
+    PRIMITIVE_CONSTRUCTED = &#39;primitive encoding of a constructed type&#39;
+    FIELD_MISSING = &#39;field missing&#39;
+    UNEXPECTED_ELEMENT = &#39;element that fits no field&#39;
+    ELEMENT_OF_ANOTHER_TYPE = &#39;element of another type&#39;
+    NO_ALTERNATIVE = &#39;element that fits no alternative&#39;
+    EXPLICIT_COUNT = &#39;explicit tag around other than one element&#39;
+    NOT_ONE_ELEMENT = &#39;declared contents that are not one element&#39;</code></pre>
+</details>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>enum.Enum</li>
+</ul>
+<h3>Class variables</h3>
+<dl>
+<dt id="refinery.lib.asn1.tree.Problem.TRUNCATED_TAG"><code class="name">var <span class="ident">TRUNCATED_TAG</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.TAG_TOO_LONG"><code class="name">var <span class="ident">TAG_TOO_LONG</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.TRUNCATED_LENGTH"><code class="name">var <span class="ident">TRUNCATED_LENGTH</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.LENGTH_TOO_LONG"><code class="name">var <span class="ident">LENGTH_TOO_LONG</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.CUT"><code class="name">var <span class="ident">CUT</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.EOC_IN_DEFINITE"><code class="name">var <span class="ident">EOC_IN_DEFINITE</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.INDEFINITE_PRIMITIVE"><code class="name">var <span class="ident">INDEFINITE_PRIMITIVE</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.MISSING_EOC"><code class="name">var <span class="ident">MISSING_EOC</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.TOO_DEEP"><code class="name">var <span class="ident">TOO_DEEP</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.BUDGET"><code class="name">var <span class="ident">BUDGET</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.LENGTH_CONFLICT"><code class="name">var <span class="ident">LENGTH_CONFLICT</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.BOOLEAN_SIZE"><code class="name">var <span class="ident">BOOLEAN_SIZE</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.EMPTY_INTEGER"><code class="name">var <span class="ident">EMPTY_INTEGER</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.NULL_CONTENTS"><code class="name">var <span class="ident">NULL_CONTENTS</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.BAD_OID"><code class="name">var <span class="ident">BAD_OID</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.BAD_BIT_STRING"><code class="name">var <span class="ident">BAD_BIT_STRING</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.UNDECODABLE"><code class="name">var <span class="ident">UNDECODABLE</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.MALFORMED_TIME"><code class="name">var <span class="ident">MALFORMED_TIME</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.BAD_PIECE"><code class="name">var <span class="ident">BAD_PIECE</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.CONSTRUCTED_PRIMITIVE"><code class="name">var <span class="ident">CONSTRUCTED_PRIMITIVE</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.PRIMITIVE_CONSTRUCTED"><code class="name">var <span class="ident">PRIMITIVE_CONSTRUCTED</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.FIELD_MISSING"><code class="name">var <span class="ident">FIELD_MISSING</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.UNEXPECTED_ELEMENT"><code class="name">var <span class="ident">UNEXPECTED_ELEMENT</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.ELEMENT_OF_ANOTHER_TYPE"><code class="name">var <span class="ident">ELEMENT_OF_ANOTHER_TYPE</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.NO_ALTERNATIVE"><code class="name">var <span class="ident">NO_ALTERNATIVE</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.EXPLICIT_COUNT"><code class="name">var <span class="ident">EXPLICIT_COUNT</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+<dt id="refinery.lib.asn1.tree.Problem.NOT_ONE_ELEMENT"><code class="name">var <span class="ident">NOT_ONE_ELEMENT</span></code></dt>
+<dd>
+<section class="desc"><p>The type of the None singleton.</p></section>
+</dd>
+</dl>
+</dd>
+<dt id="refinery.lib.asn1.tree.Budget"><code class="flex name class">
+<span>class <span class="ident">Budget</span></span>
+<span>(</span><span>left=1000000)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The number of elements that may still be read from one input.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L86-L93" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Budget:
+    &#34;&#34;&#34;
+    The number of elements that may still be read from one input.
+    &#34;&#34;&#34;
+    __slots__ = &#39;left&#39;,
+
+    def __init__(self, left: int = MAX_NODES):
+        self.left = left</code></pre>
+</details>
+<h3>Instance variables</h3>
+<dl>
+<dt id="refinery.lib.asn1.tree.Budget.left"><code class="name">var <span class="ident">left</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L86-L93" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Budget:
+    &#34;&#34;&#34;
+    The number of elements that may still be read from one input.
+    &#34;&#34;&#34;
+    __slots__ = &#39;left&#39;,
+
+    def __init__(self, left: int = MAX_NODES):
+        self.left = left</code></pre>
+</details>
+</dd>
+</dl>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node"><code class="flex name class">
+<span>class <span class="ident">Node</span></span>
+<span>(</span><span>tag, start, head, size, tail, children, problem, depth)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>One element of the input: its tag, where it starts, the length of its header, the length of
+its contents, and the length of its end-of-contents marker (2 for an indefinite length that
+was closed, 0 otherwise). Constructed elements that were read have their children; primitive
+elements have none. The <code>depth</code> of the outermost element is zero. An element whose bytes are
+damaged has a <code>problem</code>. The flag <code>conflict</code> is set when the last child of one of the children
+runs past the end of that child, so that its length disagrees with its contents. What was read
+from contents that a schema declares to hold an encoding is kept in <code>declared</code>.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L96-L178" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Node:
+    &#34;&#34;&#34;
+    One element of the input: its tag, where it starts, the length of its header, the length of
+    its contents, and the length of its end-of-contents marker (2 for an indefinite length that
+    was closed, 0 otherwise). Constructed elements that were read have their children; primitive
+    elements have none. The `depth` of the outermost element is zero. An element whose bytes are
+    damaged has a `problem`. The flag `conflict` is set when the last child of one of the children
+    runs past the end of that child, so that its length disagrees with its contents. What was read
+    from contents that a schema declares to hold an encoding is kept in `declared`.
+    &#34;&#34;&#34;
+    __slots__ = (
+        &#39;tag&#39;,
+        &#39;start&#39;,
+        &#39;head&#39;,
+        &#39;size&#39;,
+        &#39;tail&#39;,
+        &#39;children&#39;,
+        &#39;problem&#39;,
+        &#39;depth&#39;,
+        &#39;conflict&#39;,
+        &#39;declared&#39;,
+    )
+
+    def __init__(
+        self,
+        tag: int,
+        start: int,
+        head: int,
+        size: int,
+        tail: int,
+        children: list[Node] | None,
+        problem: Problem | None,
+        depth: int,
+    ):
+        self.tag = tag
+        self.start = start
+        self.head = head
+        self.size = size
+        self.tail = tail
+        self.children = children
+        self.problem = problem
+        self.depth = depth
+        self.conflict = False
+        self.declared: Contents | None = None
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3
+
+    @property
+    def body(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents start.
+        &#34;&#34;&#34;
+        return self.start + self.head
+
+    @property
+    def stop(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents end.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size
+
+    @property
+    def end(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the element ends.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size + self.tail
+
+    def __repr__(self):
+        return (
+            F&#39;&lt;{TAG_CLASS_NAMES[self.tag_class]}-{self.number} at {self.start}: &#39;
+            F&#39;{self.head}+{self.size}+{self.tail}{F&#34; {self.problem.value}&#34; if self.problem else &#34;&#34;}&gt;&#39;
+        )</code></pre>
+</details>
+<h3>Instance variables</h3>
+<dl>
+<dt id="refinery.lib.asn1.tree.Node.tag_class"><code class="name">var <span class="ident">tag_class</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L141-L143" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">@property
+def tag_class(self) -&gt; int:
+    return self.tag &gt;&gt; 1 &amp; 3</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node.constructed"><code class="name">var <span class="ident">constructed</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L145-L147" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">@property
+def constructed(self) -&gt; bool:
+    return bool(self.tag &amp; 1)</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node.number"><code class="name">var <span class="ident">number</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L149-L151" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">@property
+def number(self) -&gt; int:
+    return self.tag &gt;&gt; 3</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node.body"><code class="name">var <span class="ident">body</span></code></dt>
+<dd>
+<section class="desc"><p>The offset where the contents start.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L153-L158" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">@property
+def body(self) -&gt; int:
+    &#34;&#34;&#34;
+    The offset where the contents start.
+    &#34;&#34;&#34;
+    return self.start + self.head</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node.stop"><code class="name">var <span class="ident">stop</span></code></dt>
+<dd>
+<section class="desc"><p>The offset where the contents end.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L160-L165" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">@property
+def stop(self) -&gt; int:
+    &#34;&#34;&#34;
+    The offset where the contents end.
+    &#34;&#34;&#34;
+    return self.start + self.head + self.size</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node.end"><code class="name">var <span class="ident">end</span></code></dt>
+<dd>
+<section class="desc"><p>The offset where the element ends.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L167-L172" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">@property
+def end(self) -&gt; int:
+    &#34;&#34;&#34;
+    The offset where the element ends.
+    &#34;&#34;&#34;
+    return self.start + self.head + self.size + self.tail</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node.children"><code class="name">var <span class="ident">children</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L96-L178" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Node:
+    &#34;&#34;&#34;
+    One element of the input: its tag, where it starts, the length of its header, the length of
+    its contents, and the length of its end-of-contents marker (2 for an indefinite length that
+    was closed, 0 otherwise). Constructed elements that were read have their children; primitive
+    elements have none. The `depth` of the outermost element is zero. An element whose bytes are
+    damaged has a `problem`. The flag `conflict` is set when the last child of one of the children
+    runs past the end of that child, so that its length disagrees with its contents. What was read
+    from contents that a schema declares to hold an encoding is kept in `declared`.
+    &#34;&#34;&#34;
+    __slots__ = (
+        &#39;tag&#39;,
+        &#39;start&#39;,
+        &#39;head&#39;,
+        &#39;size&#39;,
+        &#39;tail&#39;,
+        &#39;children&#39;,
+        &#39;problem&#39;,
+        &#39;depth&#39;,
+        &#39;conflict&#39;,
+        &#39;declared&#39;,
+    )
+
+    def __init__(
+        self,
+        tag: int,
+        start: int,
+        head: int,
+        size: int,
+        tail: int,
+        children: list[Node] | None,
+        problem: Problem | None,
+        depth: int,
+    ):
+        self.tag = tag
+        self.start = start
+        self.head = head
+        self.size = size
+        self.tail = tail
+        self.children = children
+        self.problem = problem
+        self.depth = depth
+        self.conflict = False
+        self.declared: Contents | None = None
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3
+
+    @property
+    def body(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents start.
+        &#34;&#34;&#34;
+        return self.start + self.head
+
+    @property
+    def stop(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents end.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size
+
+    @property
+    def end(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the element ends.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size + self.tail
+
+    def __repr__(self):
+        return (
+            F&#39;&lt;{TAG_CLASS_NAMES[self.tag_class]}-{self.number} at {self.start}: &#39;
+            F&#39;{self.head}+{self.size}+{self.tail}{F&#34; {self.problem.value}&#34; if self.problem else &#34;&#34;}&gt;&#39;
+        )</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node.conflict"><code class="name">var <span class="ident">conflict</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L96-L178" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Node:
+    &#34;&#34;&#34;
+    One element of the input: its tag, where it starts, the length of its header, the length of
+    its contents, and the length of its end-of-contents marker (2 for an indefinite length that
+    was closed, 0 otherwise). Constructed elements that were read have their children; primitive
+    elements have none. The `depth` of the outermost element is zero. An element whose bytes are
+    damaged has a `problem`. The flag `conflict` is set when the last child of one of the children
+    runs past the end of that child, so that its length disagrees with its contents. What was read
+    from contents that a schema declares to hold an encoding is kept in `declared`.
+    &#34;&#34;&#34;
+    __slots__ = (
+        &#39;tag&#39;,
+        &#39;start&#39;,
+        &#39;head&#39;,
+        &#39;size&#39;,
+        &#39;tail&#39;,
+        &#39;children&#39;,
+        &#39;problem&#39;,
+        &#39;depth&#39;,
+        &#39;conflict&#39;,
+        &#39;declared&#39;,
+    )
+
+    def __init__(
+        self,
+        tag: int,
+        start: int,
+        head: int,
+        size: int,
+        tail: int,
+        children: list[Node] | None,
+        problem: Problem | None,
+        depth: int,
+    ):
+        self.tag = tag
+        self.start = start
+        self.head = head
+        self.size = size
+        self.tail = tail
+        self.children = children
+        self.problem = problem
+        self.depth = depth
+        self.conflict = False
+        self.declared: Contents | None = None
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3
+
+    @property
+    def body(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents start.
+        &#34;&#34;&#34;
+        return self.start + self.head
+
+    @property
+    def stop(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents end.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size
+
+    @property
+    def end(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the element ends.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size + self.tail
+
+    def __repr__(self):
+        return (
+            F&#39;&lt;{TAG_CLASS_NAMES[self.tag_class]}-{self.number} at {self.start}: &#39;
+            F&#39;{self.head}+{self.size}+{self.tail}{F&#34; {self.problem.value}&#34; if self.problem else &#34;&#34;}&gt;&#39;
+        )</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node.declared"><code class="name">var <span class="ident">declared</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L96-L178" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Node:
+    &#34;&#34;&#34;
+    One element of the input: its tag, where it starts, the length of its header, the length of
+    its contents, and the length of its end-of-contents marker (2 for an indefinite length that
+    was closed, 0 otherwise). Constructed elements that were read have their children; primitive
+    elements have none. The `depth` of the outermost element is zero. An element whose bytes are
+    damaged has a `problem`. The flag `conflict` is set when the last child of one of the children
+    runs past the end of that child, so that its length disagrees with its contents. What was read
+    from contents that a schema declares to hold an encoding is kept in `declared`.
+    &#34;&#34;&#34;
+    __slots__ = (
+        &#39;tag&#39;,
+        &#39;start&#39;,
+        &#39;head&#39;,
+        &#39;size&#39;,
+        &#39;tail&#39;,
+        &#39;children&#39;,
+        &#39;problem&#39;,
+        &#39;depth&#39;,
+        &#39;conflict&#39;,
+        &#39;declared&#39;,
+    )
+
+    def __init__(
+        self,
+        tag: int,
+        start: int,
+        head: int,
+        size: int,
+        tail: int,
+        children: list[Node] | None,
+        problem: Problem | None,
+        depth: int,
+    ):
+        self.tag = tag
+        self.start = start
+        self.head = head
+        self.size = size
+        self.tail = tail
+        self.children = children
+        self.problem = problem
+        self.depth = depth
+        self.conflict = False
+        self.declared: Contents | None = None
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3
+
+    @property
+    def body(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents start.
+        &#34;&#34;&#34;
+        return self.start + self.head
+
+    @property
+    def stop(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents end.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size
+
+    @property
+    def end(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the element ends.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size + self.tail
+
+    def __repr__(self):
+        return (
+            F&#39;&lt;{TAG_CLASS_NAMES[self.tag_class]}-{self.number} at {self.start}: &#39;
+            F&#39;{self.head}+{self.size}+{self.tail}{F&#34; {self.problem.value}&#34; if self.problem else &#34;&#34;}&gt;&#39;
+        )</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node.depth"><code class="name">var <span class="ident">depth</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L96-L178" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Node:
+    &#34;&#34;&#34;
+    One element of the input: its tag, where it starts, the length of its header, the length of
+    its contents, and the length of its end-of-contents marker (2 for an indefinite length that
+    was closed, 0 otherwise). Constructed elements that were read have their children; primitive
+    elements have none. The `depth` of the outermost element is zero. An element whose bytes are
+    damaged has a `problem`. The flag `conflict` is set when the last child of one of the children
+    runs past the end of that child, so that its length disagrees with its contents. What was read
+    from contents that a schema declares to hold an encoding is kept in `declared`.
+    &#34;&#34;&#34;
+    __slots__ = (
+        &#39;tag&#39;,
+        &#39;start&#39;,
+        &#39;head&#39;,
+        &#39;size&#39;,
+        &#39;tail&#39;,
+        &#39;children&#39;,
+        &#39;problem&#39;,
+        &#39;depth&#39;,
+        &#39;conflict&#39;,
+        &#39;declared&#39;,
+    )
+
+    def __init__(
+        self,
+        tag: int,
+        start: int,
+        head: int,
+        size: int,
+        tail: int,
+        children: list[Node] | None,
+        problem: Problem | None,
+        depth: int,
+    ):
+        self.tag = tag
+        self.start = start
+        self.head = head
+        self.size = size
+        self.tail = tail
+        self.children = children
+        self.problem = problem
+        self.depth = depth
+        self.conflict = False
+        self.declared: Contents | None = None
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3
+
+    @property
+    def body(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents start.
+        &#34;&#34;&#34;
+        return self.start + self.head
+
+    @property
+    def stop(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents end.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size
+
+    @property
+    def end(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the element ends.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size + self.tail
+
+    def __repr__(self):
+        return (
+            F&#39;&lt;{TAG_CLASS_NAMES[self.tag_class]}-{self.number} at {self.start}: &#39;
+            F&#39;{self.head}+{self.size}+{self.tail}{F&#34; {self.problem.value}&#34; if self.problem else &#34;&#34;}&gt;&#39;
+        )</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node.head"><code class="name">var <span class="ident">head</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L96-L178" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Node:
+    &#34;&#34;&#34;
+    One element of the input: its tag, where it starts, the length of its header, the length of
+    its contents, and the length of its end-of-contents marker (2 for an indefinite length that
+    was closed, 0 otherwise). Constructed elements that were read have their children; primitive
+    elements have none. The `depth` of the outermost element is zero. An element whose bytes are
+    damaged has a `problem`. The flag `conflict` is set when the last child of one of the children
+    runs past the end of that child, so that its length disagrees with its contents. What was read
+    from contents that a schema declares to hold an encoding is kept in `declared`.
+    &#34;&#34;&#34;
+    __slots__ = (
+        &#39;tag&#39;,
+        &#39;start&#39;,
+        &#39;head&#39;,
+        &#39;size&#39;,
+        &#39;tail&#39;,
+        &#39;children&#39;,
+        &#39;problem&#39;,
+        &#39;depth&#39;,
+        &#39;conflict&#39;,
+        &#39;declared&#39;,
+    )
+
+    def __init__(
+        self,
+        tag: int,
+        start: int,
+        head: int,
+        size: int,
+        tail: int,
+        children: list[Node] | None,
+        problem: Problem | None,
+        depth: int,
+    ):
+        self.tag = tag
+        self.start = start
+        self.head = head
+        self.size = size
+        self.tail = tail
+        self.children = children
+        self.problem = problem
+        self.depth = depth
+        self.conflict = False
+        self.declared: Contents | None = None
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3
+
+    @property
+    def body(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents start.
+        &#34;&#34;&#34;
+        return self.start + self.head
+
+    @property
+    def stop(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents end.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size
+
+    @property
+    def end(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the element ends.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size + self.tail
+
+    def __repr__(self):
+        return (
+            F&#39;&lt;{TAG_CLASS_NAMES[self.tag_class]}-{self.number} at {self.start}: &#39;
+            F&#39;{self.head}+{self.size}+{self.tail}{F&#34; {self.problem.value}&#34; if self.problem else &#34;&#34;}&gt;&#39;
+        )</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node.problem"><code class="name">var <span class="ident">problem</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L96-L178" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Node:
+    &#34;&#34;&#34;
+    One element of the input: its tag, where it starts, the length of its header, the length of
+    its contents, and the length of its end-of-contents marker (2 for an indefinite length that
+    was closed, 0 otherwise). Constructed elements that were read have their children; primitive
+    elements have none. The `depth` of the outermost element is zero. An element whose bytes are
+    damaged has a `problem`. The flag `conflict` is set when the last child of one of the children
+    runs past the end of that child, so that its length disagrees with its contents. What was read
+    from contents that a schema declares to hold an encoding is kept in `declared`.
+    &#34;&#34;&#34;
+    __slots__ = (
+        &#39;tag&#39;,
+        &#39;start&#39;,
+        &#39;head&#39;,
+        &#39;size&#39;,
+        &#39;tail&#39;,
+        &#39;children&#39;,
+        &#39;problem&#39;,
+        &#39;depth&#39;,
+        &#39;conflict&#39;,
+        &#39;declared&#39;,
+    )
+
+    def __init__(
+        self,
+        tag: int,
+        start: int,
+        head: int,
+        size: int,
+        tail: int,
+        children: list[Node] | None,
+        problem: Problem | None,
+        depth: int,
+    ):
+        self.tag = tag
+        self.start = start
+        self.head = head
+        self.size = size
+        self.tail = tail
+        self.children = children
+        self.problem = problem
+        self.depth = depth
+        self.conflict = False
+        self.declared: Contents | None = None
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3
+
+    @property
+    def body(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents start.
+        &#34;&#34;&#34;
+        return self.start + self.head
+
+    @property
+    def stop(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents end.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size
+
+    @property
+    def end(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the element ends.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size + self.tail
+
+    def __repr__(self):
+        return (
+            F&#39;&lt;{TAG_CLASS_NAMES[self.tag_class]}-{self.number} at {self.start}: &#39;
+            F&#39;{self.head}+{self.size}+{self.tail}{F&#34; {self.problem.value}&#34; if self.problem else &#34;&#34;}&gt;&#39;
+        )</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node.size"><code class="name">var <span class="ident">size</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L96-L178" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Node:
+    &#34;&#34;&#34;
+    One element of the input: its tag, where it starts, the length of its header, the length of
+    its contents, and the length of its end-of-contents marker (2 for an indefinite length that
+    was closed, 0 otherwise). Constructed elements that were read have their children; primitive
+    elements have none. The `depth` of the outermost element is zero. An element whose bytes are
+    damaged has a `problem`. The flag `conflict` is set when the last child of one of the children
+    runs past the end of that child, so that its length disagrees with its contents. What was read
+    from contents that a schema declares to hold an encoding is kept in `declared`.
+    &#34;&#34;&#34;
+    __slots__ = (
+        &#39;tag&#39;,
+        &#39;start&#39;,
+        &#39;head&#39;,
+        &#39;size&#39;,
+        &#39;tail&#39;,
+        &#39;children&#39;,
+        &#39;problem&#39;,
+        &#39;depth&#39;,
+        &#39;conflict&#39;,
+        &#39;declared&#39;,
+    )
+
+    def __init__(
+        self,
+        tag: int,
+        start: int,
+        head: int,
+        size: int,
+        tail: int,
+        children: list[Node] | None,
+        problem: Problem | None,
+        depth: int,
+    ):
+        self.tag = tag
+        self.start = start
+        self.head = head
+        self.size = size
+        self.tail = tail
+        self.children = children
+        self.problem = problem
+        self.depth = depth
+        self.conflict = False
+        self.declared: Contents | None = None
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3
+
+    @property
+    def body(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents start.
+        &#34;&#34;&#34;
+        return self.start + self.head
+
+    @property
+    def stop(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents end.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size
+
+    @property
+    def end(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the element ends.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size + self.tail
+
+    def __repr__(self):
+        return (
+            F&#39;&lt;{TAG_CLASS_NAMES[self.tag_class]}-{self.number} at {self.start}: &#39;
+            F&#39;{self.head}+{self.size}+{self.tail}{F&#34; {self.problem.value}&#34; if self.problem else &#34;&#34;}&gt;&#39;
+        )</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node.start"><code class="name">var <span class="ident">start</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L96-L178" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Node:
+    &#34;&#34;&#34;
+    One element of the input: its tag, where it starts, the length of its header, the length of
+    its contents, and the length of its end-of-contents marker (2 for an indefinite length that
+    was closed, 0 otherwise). Constructed elements that were read have their children; primitive
+    elements have none. The `depth` of the outermost element is zero. An element whose bytes are
+    damaged has a `problem`. The flag `conflict` is set when the last child of one of the children
+    runs past the end of that child, so that its length disagrees with its contents. What was read
+    from contents that a schema declares to hold an encoding is kept in `declared`.
+    &#34;&#34;&#34;
+    __slots__ = (
+        &#39;tag&#39;,
+        &#39;start&#39;,
+        &#39;head&#39;,
+        &#39;size&#39;,
+        &#39;tail&#39;,
+        &#39;children&#39;,
+        &#39;problem&#39;,
+        &#39;depth&#39;,
+        &#39;conflict&#39;,
+        &#39;declared&#39;,
+    )
+
+    def __init__(
+        self,
+        tag: int,
+        start: int,
+        head: int,
+        size: int,
+        tail: int,
+        children: list[Node] | None,
+        problem: Problem | None,
+        depth: int,
+    ):
+        self.tag = tag
+        self.start = start
+        self.head = head
+        self.size = size
+        self.tail = tail
+        self.children = children
+        self.problem = problem
+        self.depth = depth
+        self.conflict = False
+        self.declared: Contents | None = None
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3
+
+    @property
+    def body(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents start.
+        &#34;&#34;&#34;
+        return self.start + self.head
+
+    @property
+    def stop(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents end.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size
+
+    @property
+    def end(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the element ends.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size + self.tail
+
+    def __repr__(self):
+        return (
+            F&#39;&lt;{TAG_CLASS_NAMES[self.tag_class]}-{self.number} at {self.start}: &#39;
+            F&#39;{self.head}+{self.size}+{self.tail}{F&#34; {self.problem.value}&#34; if self.problem else &#34;&#34;}&gt;&#39;
+        )</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node.tag"><code class="name">var <span class="ident">tag</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L96-L178" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Node:
+    &#34;&#34;&#34;
+    One element of the input: its tag, where it starts, the length of its header, the length of
+    its contents, and the length of its end-of-contents marker (2 for an indefinite length that
+    was closed, 0 otherwise). Constructed elements that were read have their children; primitive
+    elements have none. The `depth` of the outermost element is zero. An element whose bytes are
+    damaged has a `problem`. The flag `conflict` is set when the last child of one of the children
+    runs past the end of that child, so that its length disagrees with its contents. What was read
+    from contents that a schema declares to hold an encoding is kept in `declared`.
+    &#34;&#34;&#34;
+    __slots__ = (
+        &#39;tag&#39;,
+        &#39;start&#39;,
+        &#39;head&#39;,
+        &#39;size&#39;,
+        &#39;tail&#39;,
+        &#39;children&#39;,
+        &#39;problem&#39;,
+        &#39;depth&#39;,
+        &#39;conflict&#39;,
+        &#39;declared&#39;,
+    )
+
+    def __init__(
+        self,
+        tag: int,
+        start: int,
+        head: int,
+        size: int,
+        tail: int,
+        children: list[Node] | None,
+        problem: Problem | None,
+        depth: int,
+    ):
+        self.tag = tag
+        self.start = start
+        self.head = head
+        self.size = size
+        self.tail = tail
+        self.children = children
+        self.problem = problem
+        self.depth = depth
+        self.conflict = False
+        self.declared: Contents | None = None
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3
+
+    @property
+    def body(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents start.
+        &#34;&#34;&#34;
+        return self.start + self.head
+
+    @property
+    def stop(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents end.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size
+
+    @property
+    def end(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the element ends.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size + self.tail
+
+    def __repr__(self):
+        return (
+            F&#39;&lt;{TAG_CLASS_NAMES[self.tag_class]}-{self.number} at {self.start}: &#39;
+            F&#39;{self.head}+{self.size}+{self.tail}{F&#34; {self.problem.value}&#34; if self.problem else &#34;&#34;}&gt;&#39;
+        )</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Node.tail"><code class="name">var <span class="ident">tail</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L96-L178" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Node:
+    &#34;&#34;&#34;
+    One element of the input: its tag, where it starts, the length of its header, the length of
+    its contents, and the length of its end-of-contents marker (2 for an indefinite length that
+    was closed, 0 otherwise). Constructed elements that were read have their children; primitive
+    elements have none. The `depth` of the outermost element is zero. An element whose bytes are
+    damaged has a `problem`. The flag `conflict` is set when the last child of one of the children
+    runs past the end of that child, so that its length disagrees with its contents. What was read
+    from contents that a schema declares to hold an encoding is kept in `declared`.
+    &#34;&#34;&#34;
+    __slots__ = (
+        &#39;tag&#39;,
+        &#39;start&#39;,
+        &#39;head&#39;,
+        &#39;size&#39;,
+        &#39;tail&#39;,
+        &#39;children&#39;,
+        &#39;problem&#39;,
+        &#39;depth&#39;,
+        &#39;conflict&#39;,
+        &#39;declared&#39;,
+    )
+
+    def __init__(
+        self,
+        tag: int,
+        start: int,
+        head: int,
+        size: int,
+        tail: int,
+        children: list[Node] | None,
+        problem: Problem | None,
+        depth: int,
+    ):
+        self.tag = tag
+        self.start = start
+        self.head = head
+        self.size = size
+        self.tail = tail
+        self.children = children
+        self.problem = problem
+        self.depth = depth
+        self.conflict = False
+        self.declared: Contents | None = None
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3
+
+    @property
+    def body(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents start.
+        &#34;&#34;&#34;
+        return self.start + self.head
+
+    @property
+    def stop(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the contents end.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size
+
+    @property
+    def end(self) -&gt; int:
+        &#34;&#34;&#34;
+        The offset where the element ends.
+        &#34;&#34;&#34;
+        return self.start + self.head + self.size + self.tail
+
+    def __repr__(self):
+        return (
+            F&#39;&lt;{TAG_CLASS_NAMES[self.tag_class]}-{self.number} at {self.start}: &#39;
+            F&#39;{self.head}+{self.size}+{self.tail}{F&#34; {self.problem.value}&#34; if self.problem else &#34;&#34;}&gt;&#39;
+        )</code></pre>
+</details>
+</dd>
+</dl>
+</dd>
+<dt id="refinery.lib.asn1.tree.Contents"><code class="flex name class">
+<span>class <span class="ident">Contents</span></span>
+<span>(</span><span>skip, buffer, element, pieces)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The element that the contents of a string element hold after <code>skip</code> leading bytes, or <code>None</code>
+unless they hold exactly one whole element, and the buffer that its offsets refer to. The
+contents of a constructed string are its pieces joined in a buffer of their own; <code>pieces</code> then
+gives where each piece starts in that buffer and in the buffer of the string.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L181-L191" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Contents(NamedTuple):
+    &#34;&#34;&#34;
+    The element that the contents of a string element hold after `skip` leading bytes, or `None`
+    unless they hold exactly one whole element, and the buffer that its offsets refer to. The
+    contents of a constructed string are its pieces joined in a buffer of their own; `pieces` then
+    gives where each piece starts in that buffer and in the buffer of the string.
+    &#34;&#34;&#34;
+    skip: int
+    buffer: memoryview
+    element: Node | None
+    pieces: tuple[list[int], list[int]] | None</code></pre>
+</details>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>builtins.tuple</li>
+</ul>
+<h3>Instance variables</h3>
+<dl>
+<dt id="refinery.lib.asn1.tree.Contents.skip"><code class="name">var <span class="ident">skip</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 0</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L181-L191" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Contents(NamedTuple):
+    &#34;&#34;&#34;
+    The element that the contents of a string element hold after `skip` leading bytes, or `None`
+    unless they hold exactly one whole element, and the buffer that its offsets refer to. The
+    contents of a constructed string are its pieces joined in a buffer of their own; `pieces` then
+    gives where each piece starts in that buffer and in the buffer of the string.
+    &#34;&#34;&#34;
+    skip: int
+    buffer: memoryview
+    element: Node | None
+    pieces: tuple[list[int], list[int]] | None</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Contents.buffer"><code class="name">var <span class="ident">buffer</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 1</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L181-L191" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Contents(NamedTuple):
+    &#34;&#34;&#34;
+    The element that the contents of a string element hold after `skip` leading bytes, or `None`
+    unless they hold exactly one whole element, and the buffer that its offsets refer to. The
+    contents of a constructed string are its pieces joined in a buffer of their own; `pieces` then
+    gives where each piece starts in that buffer and in the buffer of the string.
+    &#34;&#34;&#34;
+    skip: int
+    buffer: memoryview
+    element: Node | None
+    pieces: tuple[list[int], list[int]] | None</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Contents.element"><code class="name">var <span class="ident">element</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 2</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L181-L191" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Contents(NamedTuple):
+    &#34;&#34;&#34;
+    The element that the contents of a string element hold after `skip` leading bytes, or `None`
+    unless they hold exactly one whole element, and the buffer that its offsets refer to. The
+    contents of a constructed string are its pieces joined in a buffer of their own; `pieces` then
+    gives where each piece starts in that buffer and in the buffer of the string.
+    &#34;&#34;&#34;
+    skip: int
+    buffer: memoryview
+    element: Node | None
+    pieces: tuple[list[int], list[int]] | None</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Contents.pieces"><code class="name">var <span class="ident">pieces</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 3</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L181-L191" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Contents(NamedTuple):
+    &#34;&#34;&#34;
+    The element that the contents of a string element hold after `skip` leading bytes, or `None`
+    unless they hold exactly one whole element, and the buffer that its offsets refer to. The
+    contents of a constructed string are its pieces joined in a buffer of their own; `pieces` then
+    gives where each piece starts in that buffer and in the buffer of the string.
+    &#34;&#34;&#34;
+    skip: int
+    buffer: memoryview
+    element: Node | None
+    pieces: tuple[list[int], list[int]] | None</code></pre>
+</details>
+</dd>
+</dl>
+</dd>
+<dt id="refinery.lib.asn1.tree.Headers"><code class="flex name class">
+<span>class <span class="ident">Headers</span></span>
+<span>(</span><span>view, end, budget)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Elements of an input read from their headers within its first <code>end</code> bytes. An element has no
+children; where one of indefinite length ends is found from the headers of the elements in its
+contents. Each offset is read once at each depth, so that the elements of the same contents
+are read once however many of them are looked at.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L360-L409" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Headers:
+    &#34;&#34;&#34;
+    Elements of an input read from their headers within its first `end` bytes. An element has no
+    children; where one of indefinite length ends is found from the headers of the elements in its
+    contents. Each offset is read once at each depth, so that the elements of the same contents
+    are read once however many of them are looked at.
+    &#34;&#34;&#34;
+    __slots__ = &#39;view&#39;, &#39;end&#39;, &#39;budget&#39;, &#39;nodes&#39;, &#39;runs&#39;
+
+    def __init__(self, view: memoryview, end: int, budget: Budget):
+        self.view = view
+        self.end = end
+        self.budget = budget
+        self.nodes: dict[tuple[int, int], Node] = {}
+        self.runs: dict[tuple[int, int], tuple[int, bool]] = {}
+
+    def at(self, start: int, depth: int) -&gt; Node:
+        &#34;&#34;&#34;
+        The element at `start` of the given depth.
+        &#34;&#34;&#34;
+        if (node := self.nodes.get((start, depth))) is None:
+            out: list[Node] = []
+            _read(self.view, start, self.end, depth, out, self.budget, once=True, headers=self)
+            node = self.nodes[start, depth] = out[0]
+        return node
+
+    def run(self, start: int, depth: int) -&gt; tuple[int, bool]:
+        &#34;&#34;&#34;
+        Where the contents of an element of indefinite length that start at `start` stop, with
+        elements of the given depth, and whether an end-of-contents marker closes them.
+        &#34;&#34;&#34;
+        runs = self.runs
+        nodes = self.nodes
+        path: list[int] = []
+        position = start
+        while (result := runs.get((position, depth))) is None:
+            if position &gt;= self.end:
+                result = position, False
+                break
+            path.append(position)
+            out: list[Node] = []
+            stop, closed, _ = _read(self.view, position, self.end, depth, out, self.budget, True, True, self)
+            if closed:
+                result = stop, True
+                break
+            nodes[position, depth] = out[0]
+            position = stop
+        for position in path:
+            runs[position, depth] = result
+        return result</code></pre>
+</details>
+<h3>Instance variables</h3>
+<dl>
+<dt id="refinery.lib.asn1.tree.Headers.budget"><code class="name">var <span class="ident">budget</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L360-L409" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Headers:
+    &#34;&#34;&#34;
+    Elements of an input read from their headers within its first `end` bytes. An element has no
+    children; where one of indefinite length ends is found from the headers of the elements in its
+    contents. Each offset is read once at each depth, so that the elements of the same contents
+    are read once however many of them are looked at.
+    &#34;&#34;&#34;
+    __slots__ = &#39;view&#39;, &#39;end&#39;, &#39;budget&#39;, &#39;nodes&#39;, &#39;runs&#39;
+
+    def __init__(self, view: memoryview, end: int, budget: Budget):
+        self.view = view
+        self.end = end
+        self.budget = budget
+        self.nodes: dict[tuple[int, int], Node] = {}
+        self.runs: dict[tuple[int, int], tuple[int, bool]] = {}
+
+    def at(self, start: int, depth: int) -&gt; Node:
+        &#34;&#34;&#34;
+        The element at `start` of the given depth.
+        &#34;&#34;&#34;
+        if (node := self.nodes.get((start, depth))) is None:
+            out: list[Node] = []
+            _read(self.view, start, self.end, depth, out, self.budget, once=True, headers=self)
+            node = self.nodes[start, depth] = out[0]
+        return node
+
+    def run(self, start: int, depth: int) -&gt; tuple[int, bool]:
+        &#34;&#34;&#34;
+        Where the contents of an element of indefinite length that start at `start` stop, with
+        elements of the given depth, and whether an end-of-contents marker closes them.
+        &#34;&#34;&#34;
+        runs = self.runs
+        nodes = self.nodes
+        path: list[int] = []
+        position = start
+        while (result := runs.get((position, depth))) is None:
+            if position &gt;= self.end:
+                result = position, False
+                break
+            path.append(position)
+            out: list[Node] = []
+            stop, closed, _ = _read(self.view, position, self.end, depth, out, self.budget, True, True, self)
+            if closed:
+                result = stop, True
+                break
+            nodes[position, depth] = out[0]
+            position = stop
+        for position in path:
+            runs[position, depth] = result
+        return result</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Headers.end"><code class="name">var <span class="ident">end</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L360-L409" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Headers:
+    &#34;&#34;&#34;
+    Elements of an input read from their headers within its first `end` bytes. An element has no
+    children; where one of indefinite length ends is found from the headers of the elements in its
+    contents. Each offset is read once at each depth, so that the elements of the same contents
+    are read once however many of them are looked at.
+    &#34;&#34;&#34;
+    __slots__ = &#39;view&#39;, &#39;end&#39;, &#39;budget&#39;, &#39;nodes&#39;, &#39;runs&#39;
+
+    def __init__(self, view: memoryview, end: int, budget: Budget):
+        self.view = view
+        self.end = end
+        self.budget = budget
+        self.nodes: dict[tuple[int, int], Node] = {}
+        self.runs: dict[tuple[int, int], tuple[int, bool]] = {}
+
+    def at(self, start: int, depth: int) -&gt; Node:
+        &#34;&#34;&#34;
+        The element at `start` of the given depth.
+        &#34;&#34;&#34;
+        if (node := self.nodes.get((start, depth))) is None:
+            out: list[Node] = []
+            _read(self.view, start, self.end, depth, out, self.budget, once=True, headers=self)
+            node = self.nodes[start, depth] = out[0]
+        return node
+
+    def run(self, start: int, depth: int) -&gt; tuple[int, bool]:
+        &#34;&#34;&#34;
+        Where the contents of an element of indefinite length that start at `start` stop, with
+        elements of the given depth, and whether an end-of-contents marker closes them.
+        &#34;&#34;&#34;
+        runs = self.runs
+        nodes = self.nodes
+        path: list[int] = []
+        position = start
+        while (result := runs.get((position, depth))) is None:
+            if position &gt;= self.end:
+                result = position, False
+                break
+            path.append(position)
+            out: list[Node] = []
+            stop, closed, _ = _read(self.view, position, self.end, depth, out, self.budget, True, True, self)
+            if closed:
+                result = stop, True
+                break
+            nodes[position, depth] = out[0]
+            position = stop
+        for position in path:
+            runs[position, depth] = result
+        return result</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Headers.nodes"><code class="name">var <span class="ident">nodes</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L360-L409" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Headers:
+    &#34;&#34;&#34;
+    Elements of an input read from their headers within its first `end` bytes. An element has no
+    children; where one of indefinite length ends is found from the headers of the elements in its
+    contents. Each offset is read once at each depth, so that the elements of the same contents
+    are read once however many of them are looked at.
+    &#34;&#34;&#34;
+    __slots__ = &#39;view&#39;, &#39;end&#39;, &#39;budget&#39;, &#39;nodes&#39;, &#39;runs&#39;
+
+    def __init__(self, view: memoryview, end: int, budget: Budget):
+        self.view = view
+        self.end = end
+        self.budget = budget
+        self.nodes: dict[tuple[int, int], Node] = {}
+        self.runs: dict[tuple[int, int], tuple[int, bool]] = {}
+
+    def at(self, start: int, depth: int) -&gt; Node:
+        &#34;&#34;&#34;
+        The element at `start` of the given depth.
+        &#34;&#34;&#34;
+        if (node := self.nodes.get((start, depth))) is None:
+            out: list[Node] = []
+            _read(self.view, start, self.end, depth, out, self.budget, once=True, headers=self)
+            node = self.nodes[start, depth] = out[0]
+        return node
+
+    def run(self, start: int, depth: int) -&gt; tuple[int, bool]:
+        &#34;&#34;&#34;
+        Where the contents of an element of indefinite length that start at `start` stop, with
+        elements of the given depth, and whether an end-of-contents marker closes them.
+        &#34;&#34;&#34;
+        runs = self.runs
+        nodes = self.nodes
+        path: list[int] = []
+        position = start
+        while (result := runs.get((position, depth))) is None:
+            if position &gt;= self.end:
+                result = position, False
+                break
+            path.append(position)
+            out: list[Node] = []
+            stop, closed, _ = _read(self.view, position, self.end, depth, out, self.budget, True, True, self)
+            if closed:
+                result = stop, True
+                break
+            nodes[position, depth] = out[0]
+            position = stop
+        for position in path:
+            runs[position, depth] = result
+        return result</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Headers.runs"><code class="name">var <span class="ident">runs</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L360-L409" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Headers:
+    &#34;&#34;&#34;
+    Elements of an input read from their headers within its first `end` bytes. An element has no
+    children; where one of indefinite length ends is found from the headers of the elements in its
+    contents. Each offset is read once at each depth, so that the elements of the same contents
+    are read once however many of them are looked at.
+    &#34;&#34;&#34;
+    __slots__ = &#39;view&#39;, &#39;end&#39;, &#39;budget&#39;, &#39;nodes&#39;, &#39;runs&#39;
+
+    def __init__(self, view: memoryview, end: int, budget: Budget):
+        self.view = view
+        self.end = end
+        self.budget = budget
+        self.nodes: dict[tuple[int, int], Node] = {}
+        self.runs: dict[tuple[int, int], tuple[int, bool]] = {}
+
+    def at(self, start: int, depth: int) -&gt; Node:
+        &#34;&#34;&#34;
+        The element at `start` of the given depth.
+        &#34;&#34;&#34;
+        if (node := self.nodes.get((start, depth))) is None:
+            out: list[Node] = []
+            _read(self.view, start, self.end, depth, out, self.budget, once=True, headers=self)
+            node = self.nodes[start, depth] = out[0]
+        return node
+
+    def run(self, start: int, depth: int) -&gt; tuple[int, bool]:
+        &#34;&#34;&#34;
+        Where the contents of an element of indefinite length that start at `start` stop, with
+        elements of the given depth, and whether an end-of-contents marker closes them.
+        &#34;&#34;&#34;
+        runs = self.runs
+        nodes = self.nodes
+        path: list[int] = []
+        position = start
+        while (result := runs.get((position, depth))) is None:
+            if position &gt;= self.end:
+                result = position, False
+                break
+            path.append(position)
+            out: list[Node] = []
+            stop, closed, _ = _read(self.view, position, self.end, depth, out, self.budget, True, True, self)
+            if closed:
+                result = stop, True
+                break
+            nodes[position, depth] = out[0]
+            position = stop
+        for position in path:
+            runs[position, depth] = result
+        return result</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Headers.view"><code class="name">var <span class="ident">view</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L360-L409" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Headers:
+    &#34;&#34;&#34;
+    Elements of an input read from their headers within its first `end` bytes. An element has no
+    children; where one of indefinite length ends is found from the headers of the elements in its
+    contents. Each offset is read once at each depth, so that the elements of the same contents
+    are read once however many of them are looked at.
+    &#34;&#34;&#34;
+    __slots__ = &#39;view&#39;, &#39;end&#39;, &#39;budget&#39;, &#39;nodes&#39;, &#39;runs&#39;
+
+    def __init__(self, view: memoryview, end: int, budget: Budget):
+        self.view = view
+        self.end = end
+        self.budget = budget
+        self.nodes: dict[tuple[int, int], Node] = {}
+        self.runs: dict[tuple[int, int], tuple[int, bool]] = {}
+
+    def at(self, start: int, depth: int) -&gt; Node:
+        &#34;&#34;&#34;
+        The element at `start` of the given depth.
+        &#34;&#34;&#34;
+        if (node := self.nodes.get((start, depth))) is None:
+            out: list[Node] = []
+            _read(self.view, start, self.end, depth, out, self.budget, once=True, headers=self)
+            node = self.nodes[start, depth] = out[0]
+        return node
+
+    def run(self, start: int, depth: int) -&gt; tuple[int, bool]:
+        &#34;&#34;&#34;
+        Where the contents of an element of indefinite length that start at `start` stop, with
+        elements of the given depth, and whether an end-of-contents marker closes them.
+        &#34;&#34;&#34;
+        runs = self.runs
+        nodes = self.nodes
+        path: list[int] = []
+        position = start
+        while (result := runs.get((position, depth))) is None:
+            if position &gt;= self.end:
+                result = position, False
+                break
+            path.append(position)
+            out: list[Node] = []
+            stop, closed, _ = _read(self.view, position, self.end, depth, out, self.budget, True, True, self)
+            if closed:
+                result = stop, True
+                break
+            nodes[position, depth] = out[0]
+            position = stop
+        for position in path:
+            runs[position, depth] = result
+        return result</code></pre>
+</details>
+</dd>
+</dl>
+<h3>Methods</h3>
+<dl>
+<dt id="refinery.lib.asn1.tree.Headers.at"><code class="name flex">
+<span>def <span class="ident">at</span></span>(<span>self, start, depth)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The element at <code>start</code> of the given depth.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L376-L384" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def at(self, start: int, depth: int) -&gt; Node:
+    &#34;&#34;&#34;
+    The element at `start` of the given depth.
+    &#34;&#34;&#34;
+    if (node := self.nodes.get((start, depth))) is None:
+        out: list[Node] = []
+        _read(self.view, start, self.end, depth, out, self.budget, once=True, headers=self)
+        node = self.nodes[start, depth] = out[0]
+    return node</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Headers.run"><code class="name flex">
+<span>def <span class="ident">run</span></span>(<span>self, start, depth)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Where the contents of an element of indefinite length that start at <code>start</code> stop, with
+elements of the given depth, and whether an end-of-contents marker closes them.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L386-L409" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def run(self, start: int, depth: int) -&gt; tuple[int, bool]:
+    &#34;&#34;&#34;
+    Where the contents of an element of indefinite length that start at `start` stop, with
+    elements of the given depth, and whether an end-of-contents marker closes them.
+    &#34;&#34;&#34;
+    runs = self.runs
+    nodes = self.nodes
+    path: list[int] = []
+    position = start
+    while (result := runs.get((position, depth))) is None:
+        if position &gt;= self.end:
+            result = position, False
+            break
+        path.append(position)
+        out: list[Node] = []
+        stop, closed, _ = _read(self.view, position, self.end, depth, out, self.budget, True, True, self)
+        if closed:
+            result = stop, True
+            break
+        nodes[position, depth] = out[0]
+        position = stop
+    for position in path:
+        runs[position, depth] = result
+    return result</code></pre>
+</details>
+</dd>
+</dl>
+</dd>
+<dt id="refinery.lib.asn1.tree.Extent"><code class="flex name class">
+<span>class <span class="ident">Extent</span></span>
+<span>(</span><span>start, end, tag, body, stop)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Where a whole element sits in the input: where it starts and ends, its tag as <code><a title="refinery.lib.asn1.tree.Node.tag" href="#refinery.lib.asn1.tree.Node.tag">Node.tag</a></code> stores
+it, and where its contents start and stop.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L433-L454" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Extent(NamedTuple):
+    &#34;&#34;&#34;
+    Where a whole element sits in the input: where it starts and ends, its tag as `Node.tag` stores
+    it, and where its contents start and stop.
+    &#34;&#34;&#34;
+    start: int
+    end: int
+    tag: int
+    body: int
+    stop: int
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3</code></pre>
+</details>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>builtins.tuple</li>
+</ul>
+<h3>Instance variables</h3>
+<dl>
+<dt id="refinery.lib.asn1.tree.Extent.start"><code class="name">var <span class="ident">start</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 0</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L433-L454" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Extent(NamedTuple):
+    &#34;&#34;&#34;
+    Where a whole element sits in the input: where it starts and ends, its tag as `Node.tag` stores
+    it, and where its contents start and stop.
+    &#34;&#34;&#34;
+    start: int
+    end: int
+    tag: int
+    body: int
+    stop: int
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Extent.end"><code class="name">var <span class="ident">end</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 1</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L433-L454" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Extent(NamedTuple):
+    &#34;&#34;&#34;
+    Where a whole element sits in the input: where it starts and ends, its tag as `Node.tag` stores
+    it, and where its contents start and stop.
+    &#34;&#34;&#34;
+    start: int
+    end: int
+    tag: int
+    body: int
+    stop: int
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Extent.tag"><code class="name">var <span class="ident">tag</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 2</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L433-L454" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Extent(NamedTuple):
+    &#34;&#34;&#34;
+    Where a whole element sits in the input: where it starts and ends, its tag as `Node.tag` stores
+    it, and where its contents start and stop.
+    &#34;&#34;&#34;
+    start: int
+    end: int
+    tag: int
+    body: int
+    stop: int
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Extent.body"><code class="name">var <span class="ident">body</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 3</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L433-L454" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Extent(NamedTuple):
+    &#34;&#34;&#34;
+    Where a whole element sits in the input: where it starts and ends, its tag as `Node.tag` stores
+    it, and where its contents start and stop.
+    &#34;&#34;&#34;
+    start: int
+    end: int
+    tag: int
+    body: int
+    stop: int
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Extent.stop"><code class="name">var <span class="ident">stop</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 4</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L433-L454" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Extent(NamedTuple):
+    &#34;&#34;&#34;
+    Where a whole element sits in the input: where it starts and ends, its tag as `Node.tag` stores
+    it, and where its contents start and stop.
+    &#34;&#34;&#34;
+    start: int
+    end: int
+    tag: int
+    body: int
+    stop: int
+
+    @property
+    def tag_class(self) -&gt; int:
+        return self.tag &gt;&gt; 1 &amp; 3
+
+    @property
+    def constructed(self) -&gt; bool:
+        return bool(self.tag &amp; 1)
+
+    @property
+    def number(self) -&gt; int:
+        return self.tag &gt;&gt; 3</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Extent.tag_class"><code class="name">var <span class="ident">tag_class</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L444-L446" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">@property
+def tag_class(self) -&gt; int:
+    return self.tag &gt;&gt; 1 &amp; 3</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Extent.constructed"><code class="name">var <span class="ident">constructed</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L448-L450" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">@property
+def constructed(self) -&gt; bool:
+    return bool(self.tag &amp; 1)</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Extent.number"><code class="name">var <span class="ident">number</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L452-L454" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">@property
+def number(self) -&gt; int:
+    return self.tag &gt;&gt; 3</code></pre>
+</details>
+</dd>
+</dl>
+</dd>
+<dt id="refinery.lib.asn1.tree.Extents"><code class="flex name class">
+<span>class <span class="ident">Extents</span></span>
+<span>(</span><span>data, budget=1000000)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>Says at any offset of an input whether one whole element starts there: an element that <code><a title="refinery.lib.asn1.tree.parse" href="#refinery.lib.asn1.tree.parse">parse()</a></code>
+reads from that offset, within the whole input and with the given budget of elements, without
+a problem in it or in any element inside it. Each offset is judged at most once and on its own
+terms, and what it holds is remembered: whether a whole element starts there, where it
+ends, how many constructed levels it nests and how many elements it counts. Elements that
+follow each other form chains, and skip pointers along the chains check the contents of an
+element without walking elements again, so that asking at every offset costs time linear in
+the size of the input, up to a logarithmic factor. Questions are expected at increasing
+offsets: what is remembered about offsets well below a question is dropped, and asking below
+it again reads those offsets again.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L498-L782" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Extents:
+    &#34;&#34;&#34;
+    Says at any offset of an input whether one whole element starts there: an element that `parse`
+    reads from that offset, within the whole input and with the given budget of elements, without
+    a problem in it or in any element inside it. Each offset is judged at most once and on its own
+    terms, and what it holds is remembered: whether a whole element starts there, where it
+    ends, how many constructed levels it nests and how many elements it counts. Elements that
+    follow each other form chains, and skip pointers along the chains check the contents of an
+    element without walking elements again, so that asking at every offset costs time linear in
+    the size of the input, up to a logarithmic factor. Questions are expected at increasing
+    offsets: what is remembered about offsets well below a question is dropped, and asking below
+    it again reads those offsets again.
+    &#34;&#34;&#34;
+    __slots__ = &#39;view&#39;, &#39;budget&#39;, &#39;_size&#39;, &#39;_blocks&#39;, &#39;_floor&#39;, &#39;_width&#39;, &#39;_lane&#39;, &#39;_top&#39;
+
+    def __init__(self, data: bytes | bytearray | memoryview, budget: int = MAX_NODES):
+        if not 0 &lt;= budget &lt;= MAX_NODES:
+            raise ValueError(F&#39;The budget of elements must lie between 0 and {MAX_NODES}.&#39;)
+        self.view = view = memoryview(data)
+        self.budget = budget
+        self._size = size = len(view)
+        self._blocks: dict[int, dict[int, int]] = {}
+        self._floor = 0
+        self._width = width = _DISTANCE_SHIFT + (size + 2).bit_length()
+        self._lane = (1 &lt;&lt; width) - 1
+        self._top = size.bit_length()
+
+    def whole(self, pos: int) -&gt; Extent | None:
+        &#34;&#34;&#34;
+        The whole element at `pos`, or `None` when none starts there.
+        &#34;&#34;&#34;
+        if not 0 &lt;= pos &lt; self._size:
+            return None
+        self._forget(pos)
+        entry = self._read(pos)
+        if entry &amp; _KIND_MASK != _WHOLE:
+            return None
+        return self._extent(pos, entry)
+
+    def children(self, extent: Extent) -&gt; Iterator[Extent]:
+        &#34;&#34;&#34;
+        The elements in the contents of a whole element that `whole` gave; none for a primitive
+        element. A record that is not a whole element of this input is refused.
+        &#34;&#34;&#34;
+        start = extent.start
+        entry = self._read(start) if 0 &lt;= start &lt; self._size else _BROKEN
+        if entry &amp; _KIND_MASK != _WHOLE or self._extent(start, entry) != extent:
+            raise ValueError(F&#39;The element at {start} is not a whole element of this input.&#39;)
+        if not extent.constructed:
+            return
+        pos = extent.body
+        while pos &lt; extent.stop:
+            entry = self._read(pos)
+            if entry &amp; _KIND_MASK != _WHOLE:
+                raise ValueError(F&#39;The element at {extent.start} is not a whole element of this input.&#39;)
+            child = self._extent(pos, entry)
+            yield child
+            pos = child.end
+
+    def _extent(self, pos: int, entry: int) -&gt; Extent:
+        end = pos + (entry &gt;&gt; _DISTANCE_SHIFT)
+        tag, head, size, _, _ = _header(self.view, pos, self._size)
+        return Extent(pos, end, tag, pos + head, end if size &gt;= 0 else end - 2)
+
+    def _entry(self, pos: int) -&gt; int:
+        if pos &gt;= self._size:
+            return _BROKEN
+        block = self._blocks.get(pos &gt;&gt; _BLOCK_BITS)
+        if block is None:
+            return 0
+        return block.get(pos &amp; _BLOCK_MASK, 0) &amp; self._lane
+
+    def _store(self, pos: int, entry: int):
+        blocks = self._blocks
+        key = pos &gt;&gt; _BLOCK_BITS
+        if (block := blocks.get(key)) is None:
+            block = blocks[key] = {}
+            if key &lt; self._floor:
+                self._floor = key
+        block[pos &amp; _BLOCK_MASK] = entry
+
+    def _store_whole(self, pos: int, end: int, height: int, count: int):
+        if height &gt; MAX_DEPTH or count &gt; self.budget:
+            self._store(pos, _BROKEN)
+        else:
+            self._store(pos, _packed(_WHOLE, height, count, end - pos))
+
+    def _level(self, pos: int, entry: int) -&gt; int:
+        if entry &amp; _KIND_MASK != _WHOLE:
+            return self._top
+        return (pos ^ (pos + (entry &gt;&gt; _DISTANCE_SHIFT))).bit_length() - 1
+
+    def _forget(self, pos: int):
+        floor = pos &gt;&gt; _BLOCK_BITS
+        if floor &lt;= self._floor:
+            return
+        blocks = self._blocks
+        if floor - self._floor &gt; len(blocks):
+            for key in [key for key in blocks if key &lt; floor]:
+                del blocks[key]
+        else:
+            for key in range(self._floor, floor):
+                blocks.pop(key, None)
+        self._floor = floor
+
+    def _read(self, pos: int) -&gt; int:
+        &#34;&#34;&#34;
+        Judges the element at `pos` and every element that its judgement needs, and returns what
+        is known about it. Each element waits for the one it needs, which lies inside it; when
+        more than `MAX_DEPTH` elements wait, the one that waits longest nests too deep to be whole.
+        &#34;&#34;&#34;
+        if entry := self._entry(pos):
+            return entry
+        contents = self._judge(pos, _header(self.view, pos, self._size))
+        if contents is not None:
+            waiting = [(pos, contents)]
+            while waiting:
+                need = next(waiting[-1][1], None)
+                if need is None:
+                    waiting.pop()
+                    continue
+                if len(waiting) &gt; MAX_DEPTH:
+                    bottom, judge = waiting.pop(0)
+                    judge.close()
+                    self._store(bottom, _BROKEN)
+                waiting.append(need)
+        return self._entry(pos)
+
+    def _judge(self, pos: int, header: _Header) -&gt; _Contents | None:
+        &#34;&#34;&#34;
+        Judges the element at `pos` from its header when the header decides; otherwise returns
+        the judge of its contents, which decides it once it has run.
+        &#34;&#34;&#34;
+        tag, head, length, marker, problem = header
+        if problem is not None:
+            self._store(pos, _BROKEN)
+        elif marker:
+            self._store(pos, _MARKER)
+        elif length &lt; 0:
+            return self._contents(pos, pos + head, None)
+        elif (end := pos + head + length) &gt; self._size:
+            self._store(pos, _BROKEN)
+        elif tag &amp; 1:
+            return self._contents(pos, pos + head, end)
+        else:
+            self._store_whole(pos, end, 0, 1)
+        return None
+
+    def _contents(self, pos: int, body: int, end: int | None) -&gt; _Contents:
+        if end is None:
+            stop, height, count = yield from self._search(body, self._size + 1)
+            if self._entry(stop) &amp; _KIND_MASK == _MARKER:
+                self._store_whole(pos, stop + 2, height + 1, count + 2)
+                return
+        else:
+            stop, height, count = yield from self._search(body, end)
+            if stop == end:
+                self._store_whole(pos, end, height + 1, count + 1)
+                return
+        self._store(pos, _BROKEN)
+
+    def _search(self, start: int, limit: int) -&gt; Generator[tuple[int, _Contents], None, tuple[int, int, int]]:
+        &#34;&#34;&#34;
+        Follows the chain of elements from `start`. Returns the first offset on it at or past
+        `limit`, or the first one before it where no whole element starts, with the greatest
+        height and the count of the elements passed. An element whose header claims an end past
+        `limit` is not read; its claimed end is returned.
+        &#34;&#34;&#34;
+        budget = self.budget
+        cap = budget + 1
+        here = start
+        height = count = level = 0
+        while here &lt; limit:
+            entry = self._entry(here)
+            if not entry:
+                header = _header(self.view, here, self._size)
+                claimed = _claimed_end(here, header)
+                if claimed is not None and claimed &gt; limit:
+                    return claimed, height, count
+                if (contents := self._judge(here, header)) is not None:
+                    yield here, contents
+                entry = self._entry(here)
+            if entry &amp; _KIND_MASK != _WHOLE or count &gt; budget:
+                return here, height, count
+            level = min(self._level(here, entry), level + 1)
+            reached = None
+            while level &gt; 0:
+                pointer = yield from self._pointer(here, entry, level, limit)
+                if isinstance(pointer, _Reached) and pointer.target &lt;= limit:
+                    reached = pointer
+                    break
+                level -= 1
+            if reached is not None:
+                height = max(height, reached.height)
+                count = min(cap, count + reached.elements)
+                here = reached.target
+            else:
+                height = max(height, entry &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK)
+                count = min(cap, count + (entry &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK))
+                here += entry &gt;&gt; _DISTANCE_SHIFT
+        return here, height, count
+
+    def _pointer(
+        self,
+        pos: int,
+        entry: int,
+        level: int,
+        limit: int,
+    ) -&gt; Generator[tuple[int, _Contents], None, _Reached | _Blocked]:
+        &#34;&#34;&#34;
+        Finds the first element after the whole element at `pos` on its chain whose level is at
+        least `level`, where the level of an element is the highest bit in which the offsets of
+        its start and end differ, and a root, where no whole element starts, has every level. The
+        result carries the greatest height and the count of the elements from `pos` up to it. It
+        is blocked when that element lies at or past `limit`, or past an element whose header
+        claims an end past `limit`. Between two elements of a level above `level` on a chain lies
+        at most one of `level`, so the pointer is found from at most two of the level below. A
+        reached pointer is kept in the slot of its level unless it leads to the next element; a
+        blocked one keeps its frontier, the greatest limit for which it stays blocked, and is found
+        again when a later search reaches past it.
+        &#34;&#34;&#34;
+        lane = self._lane
+        shift = self._width * level
+        block = self._blocks[pos &gt;&gt; _BLOCK_BITS]
+        offset = pos &amp; _BLOCK_MASK
+        slot = block[offset] &gt;&gt; shift &amp; lane
+        kind = slot &amp; _KIND_MASK
+        if kind == _REACHED:
+            return _Reached(
+                pos + (slot &gt;&gt; _DISTANCE_SHIFT),
+                slot &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK,
+                slot &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK,
+            )
+        if kind == _BLOCKED and limit &lt;= pos + (slot &gt;&gt; _DISTANCE_SHIFT):
+            return _Blocked(pos + (slot &gt;&gt; _DISTANCE_SHIFT))
+        height = entry &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK
+        count = entry &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK
+        following = pos + (entry &gt;&gt; _DISTANCE_SHIFT)
+        if following &lt; limit and (known := self._entry(following)) and self._level(following, known) &gt;= level:
+            return _Reached(following, height, count)
+        if level == 1:
+            here = following
+        else:
+            lower = yield from self._pointer(pos, entry, level - 1, limit)
+            if isinstance(lower, _Blocked):
+                return self._block(pos, level, lower.frontier)
+            here, height, count = lower
+        cap = self.budget + 1
+        while True:
+            if here &gt;= limit:
+                return self._block(pos, level, here)
+            here_entry = self._entry(here)
+            if not here_entry:
+                header = _header(self.view, here, self._size)
+                claimed = _claimed_end(here, header)
+                if claimed is not None and claimed &gt; limit:
+                    return self._block(pos, level, claimed - 1)
+                if (contents := self._judge(here, header)) is not None:
+                    yield here, contents
+                here_entry = self._entry(here)
+            if self._level(here, here_entry) &gt;= level:
+                if here != following:
+                    slots = block[offset] &amp; ~(lane &lt;&lt; shift)
+                    block[offset] = slots | _packed(_REACHED, height, count, here - pos) &lt;&lt; shift
+                return _Reached(here, height, count)
+            if level == 1:
+                height = max(height, here_entry &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK)
+                count = min(cap, count + (here_entry &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK))
+                here += here_entry &gt;&gt; _DISTANCE_SHIFT
+                continue
+            lower = yield from self._pointer(here, here_entry, level - 1, limit)
+            if isinstance(lower, _Blocked):
+                return self._block(pos, level, lower.frontier)
+            height = max(height, lower.height)
+            count = min(cap, count + lower.elements)
+            here = lower.target
+
+    def _block(self, pos: int, level: int, frontier: int) -&gt; _Blocked:
+        frontier = min(frontier, self._size + 1)
+        shift = self._width * level
+        block = self._blocks[pos &gt;&gt; _BLOCK_BITS]
+        offset = pos &amp; _BLOCK_MASK
+        slots = block[offset] &amp; ~(self._lane &lt;&lt; shift)
+        block[offset] = slots | _packed(_BLOCKED, 0, 0, frontier - pos) &lt;&lt; shift
+        return _Blocked(frontier)</code></pre>
+</details>
+<h3>Instance variables</h3>
+<dl>
+<dt id="refinery.lib.asn1.tree.Extents.budget"><code class="name">var <span class="ident">budget</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L498-L782" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Extents:
+    &#34;&#34;&#34;
+    Says at any offset of an input whether one whole element starts there: an element that `parse`
+    reads from that offset, within the whole input and with the given budget of elements, without
+    a problem in it or in any element inside it. Each offset is judged at most once and on its own
+    terms, and what it holds is remembered: whether a whole element starts there, where it
+    ends, how many constructed levels it nests and how many elements it counts. Elements that
+    follow each other form chains, and skip pointers along the chains check the contents of an
+    element without walking elements again, so that asking at every offset costs time linear in
+    the size of the input, up to a logarithmic factor. Questions are expected at increasing
+    offsets: what is remembered about offsets well below a question is dropped, and asking below
+    it again reads those offsets again.
+    &#34;&#34;&#34;
+    __slots__ = &#39;view&#39;, &#39;budget&#39;, &#39;_size&#39;, &#39;_blocks&#39;, &#39;_floor&#39;, &#39;_width&#39;, &#39;_lane&#39;, &#39;_top&#39;
+
+    def __init__(self, data: bytes | bytearray | memoryview, budget: int = MAX_NODES):
+        if not 0 &lt;= budget &lt;= MAX_NODES:
+            raise ValueError(F&#39;The budget of elements must lie between 0 and {MAX_NODES}.&#39;)
+        self.view = view = memoryview(data)
+        self.budget = budget
+        self._size = size = len(view)
+        self._blocks: dict[int, dict[int, int]] = {}
+        self._floor = 0
+        self._width = width = _DISTANCE_SHIFT + (size + 2).bit_length()
+        self._lane = (1 &lt;&lt; width) - 1
+        self._top = size.bit_length()
+
+    def whole(self, pos: int) -&gt; Extent | None:
+        &#34;&#34;&#34;
+        The whole element at `pos`, or `None` when none starts there.
+        &#34;&#34;&#34;
+        if not 0 &lt;= pos &lt; self._size:
+            return None
+        self._forget(pos)
+        entry = self._read(pos)
+        if entry &amp; _KIND_MASK != _WHOLE:
+            return None
+        return self._extent(pos, entry)
+
+    def children(self, extent: Extent) -&gt; Iterator[Extent]:
+        &#34;&#34;&#34;
+        The elements in the contents of a whole element that `whole` gave; none for a primitive
+        element. A record that is not a whole element of this input is refused.
+        &#34;&#34;&#34;
+        start = extent.start
+        entry = self._read(start) if 0 &lt;= start &lt; self._size else _BROKEN
+        if entry &amp; _KIND_MASK != _WHOLE or self._extent(start, entry) != extent:
+            raise ValueError(F&#39;The element at {start} is not a whole element of this input.&#39;)
+        if not extent.constructed:
+            return
+        pos = extent.body
+        while pos &lt; extent.stop:
+            entry = self._read(pos)
+            if entry &amp; _KIND_MASK != _WHOLE:
+                raise ValueError(F&#39;The element at {extent.start} is not a whole element of this input.&#39;)
+            child = self._extent(pos, entry)
+            yield child
+            pos = child.end
+
+    def _extent(self, pos: int, entry: int) -&gt; Extent:
+        end = pos + (entry &gt;&gt; _DISTANCE_SHIFT)
+        tag, head, size, _, _ = _header(self.view, pos, self._size)
+        return Extent(pos, end, tag, pos + head, end if size &gt;= 0 else end - 2)
+
+    def _entry(self, pos: int) -&gt; int:
+        if pos &gt;= self._size:
+            return _BROKEN
+        block = self._blocks.get(pos &gt;&gt; _BLOCK_BITS)
+        if block is None:
+            return 0
+        return block.get(pos &amp; _BLOCK_MASK, 0) &amp; self._lane
+
+    def _store(self, pos: int, entry: int):
+        blocks = self._blocks
+        key = pos &gt;&gt; _BLOCK_BITS
+        if (block := blocks.get(key)) is None:
+            block = blocks[key] = {}
+            if key &lt; self._floor:
+                self._floor = key
+        block[pos &amp; _BLOCK_MASK] = entry
+
+    def _store_whole(self, pos: int, end: int, height: int, count: int):
+        if height &gt; MAX_DEPTH or count &gt; self.budget:
+            self._store(pos, _BROKEN)
+        else:
+            self._store(pos, _packed(_WHOLE, height, count, end - pos))
+
+    def _level(self, pos: int, entry: int) -&gt; int:
+        if entry &amp; _KIND_MASK != _WHOLE:
+            return self._top
+        return (pos ^ (pos + (entry &gt;&gt; _DISTANCE_SHIFT))).bit_length() - 1
+
+    def _forget(self, pos: int):
+        floor = pos &gt;&gt; _BLOCK_BITS
+        if floor &lt;= self._floor:
+            return
+        blocks = self._blocks
+        if floor - self._floor &gt; len(blocks):
+            for key in [key for key in blocks if key &lt; floor]:
+                del blocks[key]
+        else:
+            for key in range(self._floor, floor):
+                blocks.pop(key, None)
+        self._floor = floor
+
+    def _read(self, pos: int) -&gt; int:
+        &#34;&#34;&#34;
+        Judges the element at `pos` and every element that its judgement needs, and returns what
+        is known about it. Each element waits for the one it needs, which lies inside it; when
+        more than `MAX_DEPTH` elements wait, the one that waits longest nests too deep to be whole.
+        &#34;&#34;&#34;
+        if entry := self._entry(pos):
+            return entry
+        contents = self._judge(pos, _header(self.view, pos, self._size))
+        if contents is not None:
+            waiting = [(pos, contents)]
+            while waiting:
+                need = next(waiting[-1][1], None)
+                if need is None:
+                    waiting.pop()
+                    continue
+                if len(waiting) &gt; MAX_DEPTH:
+                    bottom, judge = waiting.pop(0)
+                    judge.close()
+                    self._store(bottom, _BROKEN)
+                waiting.append(need)
+        return self._entry(pos)
+
+    def _judge(self, pos: int, header: _Header) -&gt; _Contents | None:
+        &#34;&#34;&#34;
+        Judges the element at `pos` from its header when the header decides; otherwise returns
+        the judge of its contents, which decides it once it has run.
+        &#34;&#34;&#34;
+        tag, head, length, marker, problem = header
+        if problem is not None:
+            self._store(pos, _BROKEN)
+        elif marker:
+            self._store(pos, _MARKER)
+        elif length &lt; 0:
+            return self._contents(pos, pos + head, None)
+        elif (end := pos + head + length) &gt; self._size:
+            self._store(pos, _BROKEN)
+        elif tag &amp; 1:
+            return self._contents(pos, pos + head, end)
+        else:
+            self._store_whole(pos, end, 0, 1)
+        return None
+
+    def _contents(self, pos: int, body: int, end: int | None) -&gt; _Contents:
+        if end is None:
+            stop, height, count = yield from self._search(body, self._size + 1)
+            if self._entry(stop) &amp; _KIND_MASK == _MARKER:
+                self._store_whole(pos, stop + 2, height + 1, count + 2)
+                return
+        else:
+            stop, height, count = yield from self._search(body, end)
+            if stop == end:
+                self._store_whole(pos, end, height + 1, count + 1)
+                return
+        self._store(pos, _BROKEN)
+
+    def _search(self, start: int, limit: int) -&gt; Generator[tuple[int, _Contents], None, tuple[int, int, int]]:
+        &#34;&#34;&#34;
+        Follows the chain of elements from `start`. Returns the first offset on it at or past
+        `limit`, or the first one before it where no whole element starts, with the greatest
+        height and the count of the elements passed. An element whose header claims an end past
+        `limit` is not read; its claimed end is returned.
+        &#34;&#34;&#34;
+        budget = self.budget
+        cap = budget + 1
+        here = start
+        height = count = level = 0
+        while here &lt; limit:
+            entry = self._entry(here)
+            if not entry:
+                header = _header(self.view, here, self._size)
+                claimed = _claimed_end(here, header)
+                if claimed is not None and claimed &gt; limit:
+                    return claimed, height, count
+                if (contents := self._judge(here, header)) is not None:
+                    yield here, contents
+                entry = self._entry(here)
+            if entry &amp; _KIND_MASK != _WHOLE or count &gt; budget:
+                return here, height, count
+            level = min(self._level(here, entry), level + 1)
+            reached = None
+            while level &gt; 0:
+                pointer = yield from self._pointer(here, entry, level, limit)
+                if isinstance(pointer, _Reached) and pointer.target &lt;= limit:
+                    reached = pointer
+                    break
+                level -= 1
+            if reached is not None:
+                height = max(height, reached.height)
+                count = min(cap, count + reached.elements)
+                here = reached.target
+            else:
+                height = max(height, entry &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK)
+                count = min(cap, count + (entry &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK))
+                here += entry &gt;&gt; _DISTANCE_SHIFT
+        return here, height, count
+
+    def _pointer(
+        self,
+        pos: int,
+        entry: int,
+        level: int,
+        limit: int,
+    ) -&gt; Generator[tuple[int, _Contents], None, _Reached | _Blocked]:
+        &#34;&#34;&#34;
+        Finds the first element after the whole element at `pos` on its chain whose level is at
+        least `level`, where the level of an element is the highest bit in which the offsets of
+        its start and end differ, and a root, where no whole element starts, has every level. The
+        result carries the greatest height and the count of the elements from `pos` up to it. It
+        is blocked when that element lies at or past `limit`, or past an element whose header
+        claims an end past `limit`. Between two elements of a level above `level` on a chain lies
+        at most one of `level`, so the pointer is found from at most two of the level below. A
+        reached pointer is kept in the slot of its level unless it leads to the next element; a
+        blocked one keeps its frontier, the greatest limit for which it stays blocked, and is found
+        again when a later search reaches past it.
+        &#34;&#34;&#34;
+        lane = self._lane
+        shift = self._width * level
+        block = self._blocks[pos &gt;&gt; _BLOCK_BITS]
+        offset = pos &amp; _BLOCK_MASK
+        slot = block[offset] &gt;&gt; shift &amp; lane
+        kind = slot &amp; _KIND_MASK
+        if kind == _REACHED:
+            return _Reached(
+                pos + (slot &gt;&gt; _DISTANCE_SHIFT),
+                slot &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK,
+                slot &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK,
+            )
+        if kind == _BLOCKED and limit &lt;= pos + (slot &gt;&gt; _DISTANCE_SHIFT):
+            return _Blocked(pos + (slot &gt;&gt; _DISTANCE_SHIFT))
+        height = entry &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK
+        count = entry &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK
+        following = pos + (entry &gt;&gt; _DISTANCE_SHIFT)
+        if following &lt; limit and (known := self._entry(following)) and self._level(following, known) &gt;= level:
+            return _Reached(following, height, count)
+        if level == 1:
+            here = following
+        else:
+            lower = yield from self._pointer(pos, entry, level - 1, limit)
+            if isinstance(lower, _Blocked):
+                return self._block(pos, level, lower.frontier)
+            here, height, count = lower
+        cap = self.budget + 1
+        while True:
+            if here &gt;= limit:
+                return self._block(pos, level, here)
+            here_entry = self._entry(here)
+            if not here_entry:
+                header = _header(self.view, here, self._size)
+                claimed = _claimed_end(here, header)
+                if claimed is not None and claimed &gt; limit:
+                    return self._block(pos, level, claimed - 1)
+                if (contents := self._judge(here, header)) is not None:
+                    yield here, contents
+                here_entry = self._entry(here)
+            if self._level(here, here_entry) &gt;= level:
+                if here != following:
+                    slots = block[offset] &amp; ~(lane &lt;&lt; shift)
+                    block[offset] = slots | _packed(_REACHED, height, count, here - pos) &lt;&lt; shift
+                return _Reached(here, height, count)
+            if level == 1:
+                height = max(height, here_entry &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK)
+                count = min(cap, count + (here_entry &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK))
+                here += here_entry &gt;&gt; _DISTANCE_SHIFT
+                continue
+            lower = yield from self._pointer(here, here_entry, level - 1, limit)
+            if isinstance(lower, _Blocked):
+                return self._block(pos, level, lower.frontier)
+            height = max(height, lower.height)
+            count = min(cap, count + lower.elements)
+            here = lower.target
+
+    def _block(self, pos: int, level: int, frontier: int) -&gt; _Blocked:
+        frontier = min(frontier, self._size + 1)
+        shift = self._width * level
+        block = self._blocks[pos &gt;&gt; _BLOCK_BITS]
+        offset = pos &amp; _BLOCK_MASK
+        slots = block[offset] &amp; ~(self._lane &lt;&lt; shift)
+        block[offset] = slots | _packed(_BLOCKED, 0, 0, frontier - pos) &lt;&lt; shift
+        return _Blocked(frontier)</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Extents.view"><code class="name">var <span class="ident">view</span></code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L498-L782" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Extents:
+    &#34;&#34;&#34;
+    Says at any offset of an input whether one whole element starts there: an element that `parse`
+    reads from that offset, within the whole input and with the given budget of elements, without
+    a problem in it or in any element inside it. Each offset is judged at most once and on its own
+    terms, and what it holds is remembered: whether a whole element starts there, where it
+    ends, how many constructed levels it nests and how many elements it counts. Elements that
+    follow each other form chains, and skip pointers along the chains check the contents of an
+    element without walking elements again, so that asking at every offset costs time linear in
+    the size of the input, up to a logarithmic factor. Questions are expected at increasing
+    offsets: what is remembered about offsets well below a question is dropped, and asking below
+    it again reads those offsets again.
+    &#34;&#34;&#34;
+    __slots__ = &#39;view&#39;, &#39;budget&#39;, &#39;_size&#39;, &#39;_blocks&#39;, &#39;_floor&#39;, &#39;_width&#39;, &#39;_lane&#39;, &#39;_top&#39;
+
+    def __init__(self, data: bytes | bytearray | memoryview, budget: int = MAX_NODES):
+        if not 0 &lt;= budget &lt;= MAX_NODES:
+            raise ValueError(F&#39;The budget of elements must lie between 0 and {MAX_NODES}.&#39;)
+        self.view = view = memoryview(data)
+        self.budget = budget
+        self._size = size = len(view)
+        self._blocks: dict[int, dict[int, int]] = {}
+        self._floor = 0
+        self._width = width = _DISTANCE_SHIFT + (size + 2).bit_length()
+        self._lane = (1 &lt;&lt; width) - 1
+        self._top = size.bit_length()
+
+    def whole(self, pos: int) -&gt; Extent | None:
+        &#34;&#34;&#34;
+        The whole element at `pos`, or `None` when none starts there.
+        &#34;&#34;&#34;
+        if not 0 &lt;= pos &lt; self._size:
+            return None
+        self._forget(pos)
+        entry = self._read(pos)
+        if entry &amp; _KIND_MASK != _WHOLE:
+            return None
+        return self._extent(pos, entry)
+
+    def children(self, extent: Extent) -&gt; Iterator[Extent]:
+        &#34;&#34;&#34;
+        The elements in the contents of a whole element that `whole` gave; none for a primitive
+        element. A record that is not a whole element of this input is refused.
+        &#34;&#34;&#34;
+        start = extent.start
+        entry = self._read(start) if 0 &lt;= start &lt; self._size else _BROKEN
+        if entry &amp; _KIND_MASK != _WHOLE or self._extent(start, entry) != extent:
+            raise ValueError(F&#39;The element at {start} is not a whole element of this input.&#39;)
+        if not extent.constructed:
+            return
+        pos = extent.body
+        while pos &lt; extent.stop:
+            entry = self._read(pos)
+            if entry &amp; _KIND_MASK != _WHOLE:
+                raise ValueError(F&#39;The element at {extent.start} is not a whole element of this input.&#39;)
+            child = self._extent(pos, entry)
+            yield child
+            pos = child.end
+
+    def _extent(self, pos: int, entry: int) -&gt; Extent:
+        end = pos + (entry &gt;&gt; _DISTANCE_SHIFT)
+        tag, head, size, _, _ = _header(self.view, pos, self._size)
+        return Extent(pos, end, tag, pos + head, end if size &gt;= 0 else end - 2)
+
+    def _entry(self, pos: int) -&gt; int:
+        if pos &gt;= self._size:
+            return _BROKEN
+        block = self._blocks.get(pos &gt;&gt; _BLOCK_BITS)
+        if block is None:
+            return 0
+        return block.get(pos &amp; _BLOCK_MASK, 0) &amp; self._lane
+
+    def _store(self, pos: int, entry: int):
+        blocks = self._blocks
+        key = pos &gt;&gt; _BLOCK_BITS
+        if (block := blocks.get(key)) is None:
+            block = blocks[key] = {}
+            if key &lt; self._floor:
+                self._floor = key
+        block[pos &amp; _BLOCK_MASK] = entry
+
+    def _store_whole(self, pos: int, end: int, height: int, count: int):
+        if height &gt; MAX_DEPTH or count &gt; self.budget:
+            self._store(pos, _BROKEN)
+        else:
+            self._store(pos, _packed(_WHOLE, height, count, end - pos))
+
+    def _level(self, pos: int, entry: int) -&gt; int:
+        if entry &amp; _KIND_MASK != _WHOLE:
+            return self._top
+        return (pos ^ (pos + (entry &gt;&gt; _DISTANCE_SHIFT))).bit_length() - 1
+
+    def _forget(self, pos: int):
+        floor = pos &gt;&gt; _BLOCK_BITS
+        if floor &lt;= self._floor:
+            return
+        blocks = self._blocks
+        if floor - self._floor &gt; len(blocks):
+            for key in [key for key in blocks if key &lt; floor]:
+                del blocks[key]
+        else:
+            for key in range(self._floor, floor):
+                blocks.pop(key, None)
+        self._floor = floor
+
+    def _read(self, pos: int) -&gt; int:
+        &#34;&#34;&#34;
+        Judges the element at `pos` and every element that its judgement needs, and returns what
+        is known about it. Each element waits for the one it needs, which lies inside it; when
+        more than `MAX_DEPTH` elements wait, the one that waits longest nests too deep to be whole.
+        &#34;&#34;&#34;
+        if entry := self._entry(pos):
+            return entry
+        contents = self._judge(pos, _header(self.view, pos, self._size))
+        if contents is not None:
+            waiting = [(pos, contents)]
+            while waiting:
+                need = next(waiting[-1][1], None)
+                if need is None:
+                    waiting.pop()
+                    continue
+                if len(waiting) &gt; MAX_DEPTH:
+                    bottom, judge = waiting.pop(0)
+                    judge.close()
+                    self._store(bottom, _BROKEN)
+                waiting.append(need)
+        return self._entry(pos)
+
+    def _judge(self, pos: int, header: _Header) -&gt; _Contents | None:
+        &#34;&#34;&#34;
+        Judges the element at `pos` from its header when the header decides; otherwise returns
+        the judge of its contents, which decides it once it has run.
+        &#34;&#34;&#34;
+        tag, head, length, marker, problem = header
+        if problem is not None:
+            self._store(pos, _BROKEN)
+        elif marker:
+            self._store(pos, _MARKER)
+        elif length &lt; 0:
+            return self._contents(pos, pos + head, None)
+        elif (end := pos + head + length) &gt; self._size:
+            self._store(pos, _BROKEN)
+        elif tag &amp; 1:
+            return self._contents(pos, pos + head, end)
+        else:
+            self._store_whole(pos, end, 0, 1)
+        return None
+
+    def _contents(self, pos: int, body: int, end: int | None) -&gt; _Contents:
+        if end is None:
+            stop, height, count = yield from self._search(body, self._size + 1)
+            if self._entry(stop) &amp; _KIND_MASK == _MARKER:
+                self._store_whole(pos, stop + 2, height + 1, count + 2)
+                return
+        else:
+            stop, height, count = yield from self._search(body, end)
+            if stop == end:
+                self._store_whole(pos, end, height + 1, count + 1)
+                return
+        self._store(pos, _BROKEN)
+
+    def _search(self, start: int, limit: int) -&gt; Generator[tuple[int, _Contents], None, tuple[int, int, int]]:
+        &#34;&#34;&#34;
+        Follows the chain of elements from `start`. Returns the first offset on it at or past
+        `limit`, or the first one before it where no whole element starts, with the greatest
+        height and the count of the elements passed. An element whose header claims an end past
+        `limit` is not read; its claimed end is returned.
+        &#34;&#34;&#34;
+        budget = self.budget
+        cap = budget + 1
+        here = start
+        height = count = level = 0
+        while here &lt; limit:
+            entry = self._entry(here)
+            if not entry:
+                header = _header(self.view, here, self._size)
+                claimed = _claimed_end(here, header)
+                if claimed is not None and claimed &gt; limit:
+                    return claimed, height, count
+                if (contents := self._judge(here, header)) is not None:
+                    yield here, contents
+                entry = self._entry(here)
+            if entry &amp; _KIND_MASK != _WHOLE or count &gt; budget:
+                return here, height, count
+            level = min(self._level(here, entry), level + 1)
+            reached = None
+            while level &gt; 0:
+                pointer = yield from self._pointer(here, entry, level, limit)
+                if isinstance(pointer, _Reached) and pointer.target &lt;= limit:
+                    reached = pointer
+                    break
+                level -= 1
+            if reached is not None:
+                height = max(height, reached.height)
+                count = min(cap, count + reached.elements)
+                here = reached.target
+            else:
+                height = max(height, entry &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK)
+                count = min(cap, count + (entry &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK))
+                here += entry &gt;&gt; _DISTANCE_SHIFT
+        return here, height, count
+
+    def _pointer(
+        self,
+        pos: int,
+        entry: int,
+        level: int,
+        limit: int,
+    ) -&gt; Generator[tuple[int, _Contents], None, _Reached | _Blocked]:
+        &#34;&#34;&#34;
+        Finds the first element after the whole element at `pos` on its chain whose level is at
+        least `level`, where the level of an element is the highest bit in which the offsets of
+        its start and end differ, and a root, where no whole element starts, has every level. The
+        result carries the greatest height and the count of the elements from `pos` up to it. It
+        is blocked when that element lies at or past `limit`, or past an element whose header
+        claims an end past `limit`. Between two elements of a level above `level` on a chain lies
+        at most one of `level`, so the pointer is found from at most two of the level below. A
+        reached pointer is kept in the slot of its level unless it leads to the next element; a
+        blocked one keeps its frontier, the greatest limit for which it stays blocked, and is found
+        again when a later search reaches past it.
+        &#34;&#34;&#34;
+        lane = self._lane
+        shift = self._width * level
+        block = self._blocks[pos &gt;&gt; _BLOCK_BITS]
+        offset = pos &amp; _BLOCK_MASK
+        slot = block[offset] &gt;&gt; shift &amp; lane
+        kind = slot &amp; _KIND_MASK
+        if kind == _REACHED:
+            return _Reached(
+                pos + (slot &gt;&gt; _DISTANCE_SHIFT),
+                slot &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK,
+                slot &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK,
+            )
+        if kind == _BLOCKED and limit &lt;= pos + (slot &gt;&gt; _DISTANCE_SHIFT):
+            return _Blocked(pos + (slot &gt;&gt; _DISTANCE_SHIFT))
+        height = entry &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK
+        count = entry &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK
+        following = pos + (entry &gt;&gt; _DISTANCE_SHIFT)
+        if following &lt; limit and (known := self._entry(following)) and self._level(following, known) &gt;= level:
+            return _Reached(following, height, count)
+        if level == 1:
+            here = following
+        else:
+            lower = yield from self._pointer(pos, entry, level - 1, limit)
+            if isinstance(lower, _Blocked):
+                return self._block(pos, level, lower.frontier)
+            here, height, count = lower
+        cap = self.budget + 1
+        while True:
+            if here &gt;= limit:
+                return self._block(pos, level, here)
+            here_entry = self._entry(here)
+            if not here_entry:
+                header = _header(self.view, here, self._size)
+                claimed = _claimed_end(here, header)
+                if claimed is not None and claimed &gt; limit:
+                    return self._block(pos, level, claimed - 1)
+                if (contents := self._judge(here, header)) is not None:
+                    yield here, contents
+                here_entry = self._entry(here)
+            if self._level(here, here_entry) &gt;= level:
+                if here != following:
+                    slots = block[offset] &amp; ~(lane &lt;&lt; shift)
+                    block[offset] = slots | _packed(_REACHED, height, count, here - pos) &lt;&lt; shift
+                return _Reached(here, height, count)
+            if level == 1:
+                height = max(height, here_entry &gt;&gt; _HEIGHT_SHIFT &amp; _HEIGHT_MASK)
+                count = min(cap, count + (here_entry &gt;&gt; _COUNT_SHIFT &amp; _COUNT_MASK))
+                here += here_entry &gt;&gt; _DISTANCE_SHIFT
+                continue
+            lower = yield from self._pointer(here, here_entry, level - 1, limit)
+            if isinstance(lower, _Blocked):
+                return self._block(pos, level, lower.frontier)
+            height = max(height, lower.height)
+            count = min(cap, count + lower.elements)
+            here = lower.target
+
+    def _block(self, pos: int, level: int, frontier: int) -&gt; _Blocked:
+        frontier = min(frontier, self._size + 1)
+        shift = self._width * level
+        block = self._blocks[pos &gt;&gt; _BLOCK_BITS]
+        offset = pos &amp; _BLOCK_MASK
+        slots = block[offset] &amp; ~(self._lane &lt;&lt; shift)
+        block[offset] = slots | _packed(_BLOCKED, 0, 0, frontier - pos) &lt;&lt; shift
+        return _Blocked(frontier)</code></pre>
+</details>
+</dd>
+</dl>
+<h3>Methods</h3>
+<dl>
+<dt id="refinery.lib.asn1.tree.Extents.whole"><code class="name flex">
+<span>def <span class="ident">whole</span></span>(<span>self, pos)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The whole element at <code>pos</code>, or <code>None</code> when none starts there.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L525-L535" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def whole(self, pos: int) -&gt; Extent | None:
+    &#34;&#34;&#34;
+    The whole element at `pos`, or `None` when none starts there.
+    &#34;&#34;&#34;
+    if not 0 &lt;= pos &lt; self._size:
+        return None
+    self._forget(pos)
+    entry = self._read(pos)
+    if entry &amp; _KIND_MASK != _WHOLE:
+        return None
+    return self._extent(pos, entry)</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.asn1.tree.Extents.children"><code class="name flex">
+<span>def <span class="ident">children</span></span>(<span>self, extent)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The elements in the contents of a whole element that <code>whole</code> gave; none for a primitive
+element. A record that is not a whole element of this input is refused.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/asn1/tree.py#L537-L555" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def children(self, extent: Extent) -&gt; Iterator[Extent]:
+    &#34;&#34;&#34;
+    The elements in the contents of a whole element that `whole` gave; none for a primitive
+    element. A record that is not a whole element of this input is refused.
+    &#34;&#34;&#34;
+    start = extent.start
+    entry = self._read(start) if 0 &lt;= start &lt; self._size else _BROKEN
+    if entry &amp; _KIND_MASK != _WHOLE or self._extent(start, entry) != extent:
+        raise ValueError(F&#39;The element at {start} is not a whole element of this input.&#39;)
+    if not extent.constructed:
+        return
+    pos = extent.body
+    while pos &lt; extent.stop:
+        entry = self._read(pos)
+        if entry &amp; _KIND_MASK != _WHOLE:
+            raise ValueError(F&#39;The element at {extent.start} is not a whole element of this input.&#39;)
+        child = self._extent(pos, entry)
+        yield child
+        pos = child.end</code></pre>
+</details>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<h1>Index</h1>
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="refinery.lib.asn1" href="index.html">refinery.lib.asn1</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-variables">Global variables</a></h3>
+<ul class="">
+<li><code><a title="refinery.lib.asn1.tree.MAX_TAG_BYTES" href="#refinery.lib.asn1.tree.MAX_TAG_BYTES">MAX_TAG_BYTES</a></code></li>
+<li><code><a title="refinery.lib.asn1.tree.MAX_LENGTH_BYTES" href="#refinery.lib.asn1.tree.MAX_LENGTH_BYTES">MAX_LENGTH_BYTES</a></code></li>
+<li><code><a title="refinery.lib.asn1.tree.MAX_DEPTH" href="#refinery.lib.asn1.tree.MAX_DEPTH">MAX_DEPTH</a></code></li>
+<li><code><a title="refinery.lib.asn1.tree.MAX_NODES" href="#refinery.lib.asn1.tree.MAX_NODES">MAX_NODES</a></code></li>
+<li><code><a title="refinery.lib.asn1.tree.CUT_PROBLEMS" href="#refinery.lib.asn1.tree.CUT_PROBLEMS">CUT_PROBLEMS</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="">
+<li><code><a title="refinery.lib.asn1.tree.packed_tag" href="#refinery.lib.asn1.tree.packed_tag">packed_tag</a></code></li>
+<li><code><a title="refinery.lib.asn1.tree.parse" href="#refinery.lib.asn1.tree.parse">parse</a></code></li>
+<li><code><a title="refinery.lib.asn1.tree.first_problem" href="#refinery.lib.asn1.tree.first_problem">first_problem</a></code></li>
+<li><code><a title="refinery.lib.asn1.tree.damaged" href="#refinery.lib.asn1.tree.damaged">damaged</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="refinery.lib.asn1.tree.Problem" href="#refinery.lib.asn1.tree.Problem">Problem</a></code></h4>
+</li>
+<li>
+<h4><code><a title="refinery.lib.asn1.tree.Budget" href="#refinery.lib.asn1.tree.Budget">Budget</a></code></h4>
+</li>
+<li>
+<h4><code><a title="refinery.lib.asn1.tree.Node" href="#refinery.lib.asn1.tree.Node">Node</a></code></h4>
+</li>
+<li>
+<h4><code><a title="refinery.lib.asn1.tree.Contents" href="#refinery.lib.asn1.tree.Contents">Contents</a></code></h4>
+</li>
+<li>
+<h4><code><a title="refinery.lib.asn1.tree.Headers" href="#refinery.lib.asn1.tree.Headers">Headers</a></code></h4>
+<ul class="">
+<li><code><a title="refinery.lib.asn1.tree.Headers.at" href="#refinery.lib.asn1.tree.Headers.at">at</a></code></li>
+<li><code><a title="refinery.lib.asn1.tree.Headers.run" href="#refinery.lib.asn1.tree.Headers.run">run</a></code></li>
+</ul>
+</li>
+<li>
+<h4><code><a title="refinery.lib.asn1.tree.Extent" href="#refinery.lib.asn1.tree.Extent">Extent</a></code></h4>
+</li>
+<li>
+<h4><code><a title="refinery.lib.asn1.tree.Extents" href="#refinery.lib.asn1.tree.Extents">Extents</a></code></h4>
+<ul class="">
+<li><code><a title="refinery.lib.asn1.tree.Extents.whole" href="#refinery.lib.asn1.tree.Extents.whole">whole</a></code></li>
+<li><code><a title="refinery.lib.asn1.tree.Extents.children" href="#refinery.lib.asn1.tree.Extents.children">children</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+<script>
+hljs.configure({languages: []})
+hljs.initHighlightingOnLoad()
+</script>
+</body>
+</html>

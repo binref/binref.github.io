@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+<meta name="generator" content="pdoc 0.11.6" />
+<title>the refinery.lib.scripts.js.deobfuscation.sequences documentation</title>
+<meta name="description" content="On a Mission to Refine Binaries" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/styles/tomorrow-night-bright.min.css" rel="stylesheet">
+<style>.flex{display:flex !important}body{background-color:#0D0D0D;color:#EEEEEE;font-size:16pt}@font-face{font-family:"FixedSysEx";src:local('Fixedsys Excelsior 3.01-L2'),local('Fixedsys Excelsior 3.01'),local('FixedSysEx'),url(../../../../FixedSysEx.ttf) format('truetype')}code,pre,body,html{font-family:FixedSysEx,monospace}b,strong{font-weight:normal}#content{padding:20px}#sidebar{padding:1vw;overflow:hidden}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #EEEEEE;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}hr{display:none}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:1em 0 .50em 0}h3{font-size:1.4em;margin:25px 0 10px 0}h4{margin:0;font-size:105%}a{color:#EE8080;text-decoration:none;transition:color .3s ease-in-out}a:hover{color:#EEEEEE}// .title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#BB4040}pre code{background:#000000;display:block;padding:1px 0px 4px 0px;line-height:100%}code{background:#000000;padding:1px 0px;overflow-wrap:break-word}h1 code{background:transparent}pre{background:#000000;border:0;border-top:1px solid #EEEEEE;border-bottom:1px solid #EEEEEE;margin:1em 0;padding:1ex;overflow-x:auto}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index ul{list-style-type:square;padding:0}// #index h4{font-weight:bold}#index h4 + ul{margin-bottom:.6em}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 10px}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#000000;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#0D0D0D}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#EEEEEE;border-left:5px solid #EEEEEE;padding-left:1em}.inheritance em{font-style:normal}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{overflow:visible}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1ch}img{max-width:100%}.admonition{padding:.1em .5em;margin-bottom:1em}.admonition.note,.admonition.info,.admonition.todo,.admonition.versionadded,.admonition.important,.admonition.tip,.admonition.hint{background:#054000}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#998800}.admonition.error,.admonition.danger,.admonition.caution{background:#300000}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%}#content{width:70%;max-width:100ch;padding:1vw}main{display:flex;flex-direction:row;justify-content:flex-end}.toc ul ul,#index ul{padding-left:1.5em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #EEEEEE;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>refinery.lib.scripts.js.deobfuscation.sequences</code></h1>
+</header>
+<section id="section-intro">
+<p>Write each statement that evaluates a comma sequence as one statement per part.</p>
+<p>The statement <code>a = x, b = y;</code> runs <code>a = x</code> and then <code>b = y</code>, and its completion value is that of
+its last part, which is also what <code>a = x; b = y;</code> leaves behind. Every pass that removes or moves
+code reads a store, a call or a discarded value as the statement it stands in, so a store joined
+to another one by a comma is a part of an expression to all of them: two dead stores written in
+one sequence stay where the same two written as statements go. Minifiers and obfuscators join
+statements this way throughout. A <code>return</code> or a <code>throw</code> of a sequence joins statements the same
+way: <code>return a, b;</code> runs <code>a</code> and then returns <code>b</code>, which is <code>a; return b;</code>.</p>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/deobfuscation/sequences.py#L1-L122" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">&#34;&#34;&#34;
+Write each statement that evaluates a comma sequence as one statement per part.
+
+The statement `a = x, b = y;` runs `a = x` and then `b = y`, and its completion value is that of
+its last part, which is also what `a = x; b = y;` leaves behind. Every pass that removes or moves
+code reads a store, a call or a discarded value as the statement it stands in, so a store joined
+to another one by a comma is a part of an expression to all of them: two dead stores written in
+one sequence stay where the same two written as statements go. Minifiers and obfuscators join
+statements this way throughout. A `return` or a `throw` of a sequence joins statements the same
+way: `return a, b;` runs `a` and then returns `b`, which is `a; return b;`.
+&#34;&#34;&#34;
+from __future__ import annotations
+
+from refinery.lib.scripts import Node, set_child_list
+from refinery.lib.scripts.js.deobfuscation.unitpass import UnitTransformer
+from refinery.lib.scripts.js.model import (
+    Expression,
+    JsBlockStatement,
+    JsExpressionStatement,
+    JsReturnStatement,
+    JsScript,
+    JsSequenceExpression,
+    JsStaticBlock,
+    JsSwitchCase,
+    JsThrowStatement,
+    Statement,
+    evaluated_expression,
+    strip_parens,
+)
+from refinery.lib.scripts.unitpass import Reach
+
+_STATEMENT_LISTS = (
+    JsScript,
+    JsBlockStatement,
+    JsStaticBlock,
+    JsSwitchCase,
+)
+
+
+def statement_parts(statement: Node) -&gt; list[Statement] | None:
+    &#34;&#34;&#34;
+    The statements the parts of *statement* make, or `None` where the expression it evaluates
+    (`refinery.lib.scripts.js.model.evaluated_expression`) is not a comma sequence. Each part
+    becomes an expression statement but the last part of a `return` or a `throw`, which that
+    statement returns or throws. A part that is itself a sequence in parentheses gives its own
+    parts, in the order they run. The comments around the statement go with its first and its last
+    part.
+    &#34;&#34;&#34;
+    head = evaluated_expression(statement)
+    if not isinstance(strip_parens(head), JsSequenceExpression):
+        return None
+    expressions: list[Expression] = []
+    pending = [head]
+    while pending:
+        expression = pending.pop()
+        if isinstance(sequence := strip_parens(expression), JsSequenceExpression):
+            pending.extend(reversed(sequence.expressions))
+        elif expression is not None:
+            expressions.append(expression)
+    if not expressions:
+        return None
+    *evaluated, last = expressions
+    parts: list[Statement] = [
+        JsExpressionStatement(expression=expression, offset=expression.offset)
+        for expression in evaluated
+    ]
+    if isinstance(statement, (JsReturnStatement, JsThrowStatement)):
+        parts.append(type(statement)(argument=last, offset=statement.offset))
+    else:
+        parts.append(JsExpressionStatement(expression=last, offset=last.offset))
+    parts[0].leading_comments = list(statement.leading_comments)
+    parts[-1].trailing_comments = list(statement.trailing_comments)
+    return parts
+
+
+class JsSequenceStatementSplitting(UnitTransformer):
+    &#34;&#34;&#34;
+    Replace each statement that evaluates a comma sequence by the statements its parts make
+    (`statement_parts`). Where the statement stands in a list, its parts take its place in that
+    list; where it is the whole body of a branch, a loop or a label, they make a block, which
+    declares nothing and so changes no scope. The pass looks at one unit at a time, and a look
+    reads the units nested in its unit: the look at the program splits its top-level statements,
+    each of which is a unit of its own.
+    &#34;&#34;&#34;
+
+    self_converging = True
+    reach = Reach.NESTED
+
+    def generic_visit(self, node: Node):
+        super().generic_visit(node)
+        if isinstance(node, _STATEMENT_LISTS):
+            self._split_in_place(node)
+        return None
+
+    def look_at_program(self, program: Node) -&gt; None:
+        if isinstance(program, JsScript):
+            self._split_in_place(program)
+
+    def _split_outside_a_list(self, node: Statement):
+        self.generic_visit(node)
+        if isinstance(node.parent, _STATEMENT_LISTS):
+            return None
+        if (parts := statement_parts(node)) is None:
+            return None
+        return JsBlockStatement(body=parts, offset=node.offset)
+
+    visit_JsExpressionStatement = _split_outside_a_list
+    visit_JsReturnStatement = _split_outside_a_list
+    visit_JsThrowStatement = _split_outside_a_list
+
+    def _split_in_place(self, holder: JsScript | JsBlockStatement | JsStaticBlock | JsSwitchCase):
+        statements: list[Statement] = []
+        split = False
+        for statement in holder.body:
+            if (parts := statement_parts(statement)) is None:
+                statements.append(statement)
+                continue
+            statements.extend(parts)
+            split = True
+        if split:
+            set_child_list(holder, &#39;body&#39;, statements)
+            self.mark_changed()</code></pre>
+</details>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="refinery.lib.scripts.js.deobfuscation.sequences.statement_parts"><code class="name flex">
+<span>def <span class="ident">statement_parts</span></span>(<span>statement)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The statements the parts of <em>statement</em> make, or <code>None</code> where the expression it evaluates
+(<code><a title="refinery.lib.scripts.js.model.evaluated_expression" href="../model.html#refinery.lib.scripts.js.model.evaluated_expression">evaluated_expression()</a></code>) is not a comma sequence. Each part
+becomes an expression statement but the last part of a <code>return</code> or a <code>throw</code>, which that
+statement returns or throws. A part that is itself a sequence in parentheses gives its own
+parts, in the order they run. The comments around the statement go with its first and its last
+part.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/deobfuscation/sequences.py#L40-L73" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def statement_parts(statement: Node) -&gt; list[Statement] | None:
+    &#34;&#34;&#34;
+    The statements the parts of *statement* make, or `None` where the expression it evaluates
+    (`refinery.lib.scripts.js.model.evaluated_expression`) is not a comma sequence. Each part
+    becomes an expression statement but the last part of a `return` or a `throw`, which that
+    statement returns or throws. A part that is itself a sequence in parentheses gives its own
+    parts, in the order they run. The comments around the statement go with its first and its last
+    part.
+    &#34;&#34;&#34;
+    head = evaluated_expression(statement)
+    if not isinstance(strip_parens(head), JsSequenceExpression):
+        return None
+    expressions: list[Expression] = []
+    pending = [head]
+    while pending:
+        expression = pending.pop()
+        if isinstance(sequence := strip_parens(expression), JsSequenceExpression):
+            pending.extend(reversed(sequence.expressions))
+        elif expression is not None:
+            expressions.append(expression)
+    if not expressions:
+        return None
+    *evaluated, last = expressions
+    parts: list[Statement] = [
+        JsExpressionStatement(expression=expression, offset=expression.offset)
+        for expression in evaluated
+    ]
+    if isinstance(statement, (JsReturnStatement, JsThrowStatement)):
+        parts.append(type(statement)(argument=last, offset=statement.offset))
+    else:
+        parts.append(JsExpressionStatement(expression=last, offset=last.offset))
+    parts[0].leading_comments = list(statement.leading_comments)
+    parts[-1].trailing_comments = list(statement.trailing_comments)
+    return parts</code></pre>
+</details>
+</dd>
+</dl>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="refinery.lib.scripts.js.deobfuscation.sequences.JsSequenceStatementSplitting"><code class="flex name class">
+<span>class <span class="ident">JsSequenceStatementSplitting</span></span>
+</code></dt>
+<dd>
+<section class="desc"><p>Replace each statement that evaluates a comma sequence by the statements its parts make
+(<code><a title="refinery.lib.scripts.js.deobfuscation.sequences.statement_parts" href="#refinery.lib.scripts.js.deobfuscation.sequences.statement_parts">statement_parts()</a></code>). Where the statement stands in a list, its parts take its place in that
+list; where it is the whole body of a branch, a loop or a label, they make a block, which
+declares nothing and so changes no scope. The pass looks at one unit at a time, and a look
+reads the units nested in its unit: the look at the program splits its top-level statements,
+each of which is a unit of its own.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/deobfuscation/sequences.py#L76-L122" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class JsSequenceStatementSplitting(UnitTransformer):
+    &#34;&#34;&#34;
+    Replace each statement that evaluates a comma sequence by the statements its parts make
+    (`statement_parts`). Where the statement stands in a list, its parts take its place in that
+    list; where it is the whole body of a branch, a loop or a label, they make a block, which
+    declares nothing and so changes no scope. The pass looks at one unit at a time, and a look
+    reads the units nested in its unit: the look at the program splits its top-level statements,
+    each of which is a unit of its own.
+    &#34;&#34;&#34;
+
+    self_converging = True
+    reach = Reach.NESTED
+
+    def generic_visit(self, node: Node):
+        super().generic_visit(node)
+        if isinstance(node, _STATEMENT_LISTS):
+            self._split_in_place(node)
+        return None
+
+    def look_at_program(self, program: Node) -&gt; None:
+        if isinstance(program, JsScript):
+            self._split_in_place(program)
+
+    def _split_outside_a_list(self, node: Statement):
+        self.generic_visit(node)
+        if isinstance(node.parent, _STATEMENT_LISTS):
+            return None
+        if (parts := statement_parts(node)) is None:
+            return None
+        return JsBlockStatement(body=parts, offset=node.offset)
+
+    visit_JsExpressionStatement = _split_outside_a_list
+    visit_JsReturnStatement = _split_outside_a_list
+    visit_JsThrowStatement = _split_outside_a_list
+
+    def _split_in_place(self, holder: JsScript | JsBlockStatement | JsStaticBlock | JsSwitchCase):
+        statements: list[Statement] = []
+        split = False
+        for statement in holder.body:
+            if (parts := statement_parts(statement)) is None:
+                statements.append(statement)
+                continue
+            statements.extend(parts)
+            split = True
+        if split:
+            set_child_list(holder, &#39;body&#39;, statements)
+            self.mark_changed()</code></pre>
+</details>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer" href="unitpass.html#refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer">UnitTransformer</a></li>
+<li><a title="refinery.lib.scripts.unitpass.UnitTransformer" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer">UnitTransformer</a></li>
+<li><a title="refinery.lib.scripts.Transformer" href="../../index.html#refinery.lib.scripts.Transformer">Transformer</a></li>
+<li><a title="refinery.lib.scripts.Visitor" href="../../index.html#refinery.lib.scripts.Visitor">Visitor</a></li>
+</ul>
+<h3>Methods</h3>
+<dl>
+<dt id="refinery.lib.scripts.js.deobfuscation.sequences.JsSequenceStatementSplitting.generic_visit"><code class="name flex">
+<span>def <span class="ident">generic_visit</span></span>(<span>self, node)</span>
+</code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/deobfuscation/sequences.py#L89-L93" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def generic_visit(self, node: Node):
+    super().generic_visit(node)
+    if isinstance(node, _STATEMENT_LISTS):
+        self._split_in_place(node)
+    return None</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.deobfuscation.sequences.JsSequenceStatementSplitting.visit_JsExpressionStatement"><code class="name flex">
+<span>def <span class="ident">visit_JsExpressionStatement</span></span>(<span>self, node)</span>
+</code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/deobfuscation/sequences.py#L99-L105" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def _split_outside_a_list(self, node: Statement):
+    self.generic_visit(node)
+    if isinstance(node.parent, _STATEMENT_LISTS):
+        return None
+    if (parts := statement_parts(node)) is None:
+        return None
+    return JsBlockStatement(body=parts, offset=node.offset)</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.deobfuscation.sequences.JsSequenceStatementSplitting.visit_JsReturnStatement"><code class="name flex">
+<span>def <span class="ident">visit_JsReturnStatement</span></span>(<span>self, node)</span>
+</code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/deobfuscation/sequences.py#L99-L105" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def _split_outside_a_list(self, node: Statement):
+    self.generic_visit(node)
+    if isinstance(node.parent, _STATEMENT_LISTS):
+        return None
+    if (parts := statement_parts(node)) is None:
+        return None
+    return JsBlockStatement(body=parts, offset=node.offset)</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.scripts.js.deobfuscation.sequences.JsSequenceStatementSplitting.visit_JsThrowStatement"><code class="name flex">
+<span>def <span class="ident">visit_JsThrowStatement</span></span>(<span>self, node)</span>
+</code></dt>
+<dd>
+<section class="desc"></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/46678a64173f98413df6cff593da0f2487d1057d/refinery/lib/scripts/js/deobfuscation/sequences.py#L99-L105" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def _split_outside_a_list(self, node: Statement):
+    self.generic_visit(node)
+    if isinstance(node.parent, _STATEMENT_LISTS):
+        return None
+    if (parts := statement_parts(node)) is None:
+        return None
+    return JsBlockStatement(body=parts, offset=node.offset)</code></pre>
+</details>
+</dd>
+</dl>
+<h3>Inherited members</h3>
+<ul class="hlist">
+<li><code><b><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer" href="unitpass.html#refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer">UnitTransformer</a></b></code>:
+<ul class="hlist">
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.asks" href="unitpass.html#refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.asks">asks</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.code_of" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.code_of">code_of</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.due" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.due">due</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.in_its_order" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.in_its_order">in_its_order</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.kinds" href="unitpass.html#refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.kinds">kinds</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.look" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.look">look</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.look_at_each" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.look_at_each">look_at_each</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.look_at_program" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.look_at_program">look_at_program</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.looking" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.looking">looking</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.looking_at" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.looking_at">looking_at</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.looks_at" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.looks_at">looks_at</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.nested_stops" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.nested_stops">nested_stops</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.pass_through" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.pass_through">pass_through</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.reach" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.reach">reach</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.renewal_pending" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.renewal_pending">renewal_pending</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.run" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.run">run</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.self_converging" href="../../index.html#refinery.lib.scripts.Transformer.self_converging">self_converging</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.still_due" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.still_due">still_due</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.sweep" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.sweep">sweep</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.takes_its_turn" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.takes_its_turn">takes_its_turn</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.units" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.units">units</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.walk_reaches" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.walk_reaches">walk_reaches</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.unitpass.UnitTransformer.walks" href="../../unitpass.html#refinery.lib.scripts.unitpass.UnitTransformer.walks">walks</a></code></li>
+</ul>
+</li>
+</ul>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<h1>Index</h1>
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation" href="index.html">refinery.lib.scripts.js.deobfuscation</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="">
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.sequences.statement_parts" href="#refinery.lib.scripts.js.deobfuscation.sequences.statement_parts">statement_parts</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="refinery.lib.scripts.js.deobfuscation.sequences.JsSequenceStatementSplitting" href="#refinery.lib.scripts.js.deobfuscation.sequences.JsSequenceStatementSplitting">JsSequenceStatementSplitting</a></code></h4>
+<ul class="">
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.sequences.JsSequenceStatementSplitting.generic_visit" href="#refinery.lib.scripts.js.deobfuscation.sequences.JsSequenceStatementSplitting.generic_visit">generic_visit</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.sequences.JsSequenceStatementSplitting.visit_JsExpressionStatement" href="#refinery.lib.scripts.js.deobfuscation.sequences.JsSequenceStatementSplitting.visit_JsExpressionStatement">visit_JsExpressionStatement</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.sequences.JsSequenceStatementSplitting.visit_JsReturnStatement" href="#refinery.lib.scripts.js.deobfuscation.sequences.JsSequenceStatementSplitting.visit_JsReturnStatement">visit_JsReturnStatement</a></code></li>
+<li><code><a title="refinery.lib.scripts.js.deobfuscation.sequences.JsSequenceStatementSplitting.visit_JsThrowStatement" href="#refinery.lib.scripts.js.deobfuscation.sequences.JsSequenceStatementSplitting.visit_JsThrowStatement">visit_JsThrowStatement</a></code></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+<script>
+hljs.configure({languages: []})
+hljs.initHighlightingOnLoad()
+</script>
+</body>
+</html>
