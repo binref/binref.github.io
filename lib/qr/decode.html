@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+<meta name="generator" content="pdoc 0.11.6" />
+<title>the refinery.lib.qr.decode documentation</title>
+<meta name="description" content="On a Mission to Refine Binaries" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/styles/tomorrow-night-bright.min.css" rel="stylesheet">
+<style>.flex{display:flex !important}body{background-color:#0D0D0D;color:#EEEEEE;font-size:16pt}@font-face{font-family:"FixedSysEx";src:local('Fixedsys Excelsior 3.01-L2'),local('Fixedsys Excelsior 3.01'),local('FixedSysEx'),url(../../FixedSysEx.ttf) format('truetype')}code,pre,body,html{font-family:FixedSysEx,monospace}b,strong{font-weight:normal}#content{padding:20px}#sidebar{padding:1vw;overflow:hidden}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #EEEEEE;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}hr{display:none}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:1em 0 .50em 0}h3{font-size:1.4em;margin:25px 0 10px 0}h4{margin:0;font-size:105%}a{color:#EE8080;text-decoration:none;transition:color .3s ease-in-out}a:hover{color:#EEEEEE}// .title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#BB4040}pre code{background:#000000;display:block;padding:1px 0px 4px 0px;line-height:100%}code{background:#000000;padding:1px 0px;overflow-wrap:break-word}h1 code{background:transparent}pre{background:#000000;border:0;border-top:1px solid #EEEEEE;border-bottom:1px solid #EEEEEE;margin:1em 0;padding:1ex;overflow-x:auto}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index ul{list-style-type:square;padding:0}// #index h4{font-weight:bold}#index h4 + ul{margin-bottom:.6em}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 10px}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#000000;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#0D0D0D}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#EEEEEE;border-left:5px solid #EEEEEE;padding-left:1em}.inheritance em{font-style:normal}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{overflow:visible}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1ch}img{max-width:100%}.admonition{padding:.1em .5em;margin-bottom:1em}.admonition.note,.admonition.info,.admonition.todo,.admonition.versionadded,.admonition.important,.admonition.tip,.admonition.hint{background:#054000}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#998800}.admonition.error,.admonition.danger,.admonition.caution{background:#300000}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%}#content{width:70%;max-width:100ch;padding:1vw}main{display:flex;flex-direction:row;justify-content:flex-end}.toc ul ul,#index ul{padding-left:1.5em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #EEEEEE;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>refinery.lib.qr.decode</code></h1>
+</header>
+<section id="section-intro">
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/65277e651b7a1afbbf6a10085da646397c852e6e/refinery/lib/qr/decode.py#L1-L301" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">from __future__ import annotations
+
+import functools
+import operator
+
+from typing import Callable, Iterable, NamedTuple
+
+from refinery.lib.qr.correct import rs_correct
+from refinery.lib.qr.tables import (
+    ALPHANUMERIC_CHARSET,
+    EC_BLOCKS,
+    EC_RESERVED,
+    FORMAT_INFO_STRINGS,
+    MASK_FUNCTIONS,
+    TIMING_LINE,
+    ECLevel,
+    Mode,
+    char_count_bits,
+    format_places,
+    function_modules,
+    size_version,
+)
+
+_BINARY_DIGITS = bytes([ord(&#39;0&#39;)] + [ord(&#39;1&#39;)] * 255)
+
+
+class Series(NamedTuple):
+    &#34;&#34;&#34;
+    The place of a code among the codes of a series that hold one message together. The first code
+    is `part` 1, and all codes of a series have the same `identifier`.
+    &#34;&#34;&#34;
+    part: int
+    parts: int
+    identifier: int
+
+
+class Code(NamedTuple):
+    &#34;&#34;&#34;
+    A decoded code. The modules are given row by row, dark ones as `True`. For a code that is one of
+    a series, `series` is its place in it. If the code holds text of an unknown kind, then `unknown`
+    is the number of that kind, and `payload` is the text before it. `missing` is the number of
+    characters that the code announces but `payload` lacks, because their numbers are out of range
+    or the data ends before them.
+    &#34;&#34;&#34;
+    payload: bytes
+    modules: list[list[bool]]
+    series: Series | None = None
+    unknown: int | None = None
+    missing: int = 0
+
+
+def bits_of(modules: Iterable[int]) -&gt; int:
+    &#34;&#34;&#34;
+    A number with one binary digit for each module, which is 1 if the module is dark.
+    &#34;&#34;&#34;
+    return int(bytes(modules).translate(_BINARY_DIGITS), 2)
+
+
+@functools.lru_cache(maxsize=40)
+def _format_places(size: int) -&gt; list[Callable[[bytes], tuple[int, ...]]]:
+    &#34;&#34;&#34;
+    For both copies of the format information, a function that picks its modules from a grid, the
+    most significant bit first.
+    &#34;&#34;&#34;
+    return [operator.itemgetter(*(row * size + column for row, column in copy)) for copy in format_places(size)]
+
+
+@functools.lru_cache(maxsize=1024)
+def _nearest_format(bits: int) -&gt; tuple[ECLevel, int] | None:
+    distance, best = min(((bits ^ known).bit_count(), k) for k, known in enumerate(FORMAT_INFO_STRINGS))
+    if distance &gt; 3:
+        return None
+    return ECLevel(best &gt;&gt; 3), best &amp; 0x07
+
+
+def _format_info(grid: bytes, size: int) -&gt; tuple[ECLevel, int]:
+    for pick in _format_places(size):
+        if (known := _nearest_format(bits_of(pick(grid)))) is not None:
+            return known
+    raise ValueError(&#39;unable to read format information&#39;)
+
+
+class _ReadingOrder(NamedTuple):
+    &#34;&#34;&#34;
+    Where in a grid each data module is, in reading order, and a function that picks them.
+    &#34;&#34;&#34;
+    places: list[int]
+    pick: Callable[[bytes], tuple[int, ...]]
+
+
+@functools.lru_cache(maxsize=16)
+def _reading_order(size: int) -&gt; _ReadingOrder:
+    reserved = function_modules(size)
+    places = []
+    for right in range(size - 1, 0, -2):
+        going_up = ((size - 1 - right) // 2) % 2 == 0
+        if right &lt;= TIMING_LINE:
+            right -= 1
+        for row in range(size - 1, -1, -1) if going_up else range(size):
+            for column in (right, right - 1):
+                if (row, column) not in reserved:
+                    places.append(row * size + column)
+    del places[len(places) // 8 * 8:]
+    return _ReadingOrder(places, operator.itemgetter(*places))
+
+
+@functools.lru_cache(maxsize=64)
+def _mask_bits(size: int, mask_pattern: int) -&gt; int:
+    masked = MASK_FUNCTIONS[mask_pattern]
+    return bits_of(masked(*divmod(place, size)) for place in _reading_order(size).places)
+
+
+def _corrected(codewords: bytes, version: int, level: ECLevel) -&gt; bytes:
+    &#34;&#34;&#34;
+    The data of all blocks. The codewords of the blocks take turns: first those with data, where
+    some blocks may have one more at the end, and then those for error correction.
+    &#34;&#34;&#34;
+    count, extra = EC_BLOCKS[version][level]
+    capacity = (extra - EC_RESERVED.get((version, level), 0)) // 2
+    end = len(codewords) - count * extra
+    longer = end % count
+    result = bytearray()
+    for k in range(count):
+        block = bytearray(codewords[k:end - longer:count])
+        if k &gt;= count - longer:
+            block.append(codewords[end - count + k])
+        block.extend(codewords[end + k::count])
+        result.extend(rs_correct(block, extra, capacity))
+    return bytes(result)
+
+
+class _BitStream:
+    &#34;&#34;&#34;
+    Reads numbers of any width. All bits after the last one are zero.
+    &#34;&#34;&#34;
+    def __init__(self, data: bytes):
+        self._bits = int.from_bytes(data, &#39;big&#39;)
+        self.remaining = 8 * len(data)
+
+    def read(self, count: int) -&gt; int:
+        self.remaining -= count
+        bits = self._bits &gt;&gt; self.remaining if self.remaining &gt; 0 else self._bits &lt;&lt; -self.remaining
+        return bits &amp; (1 &lt;&lt; count) - 1
+
+
+def _parse_bitstream(data: bytes, version: int) -&gt; tuple[bytes, Series | None, int | None, int]:
+    stream = _BitStream(data)
+    result = bytearray()
+    series = None
+    unknown = None
+    missing = 0
+    product_data = False
+    while stream.remaining &gt;= 4:
+        mode = stream.read(4)
+        if mode == Mode.END:
+            break
+        elif mode == Mode.SERIES:
+            series = Series(stream.read(4) + 1, stream.read(4) + 1, stream.read(8))
+        elif mode == Mode.PRODUCT_DATA:
+            product_data = True
+        elif mode == Mode.CHARACTER_SET:
+            _decode_eci(stream)
+        elif mode == Mode.INDUSTRY:
+            product_data = True
+            _decode_industry(stream, result)
+        elif (kind := _KINDS.get(mode)) is None:
+            unknown = mode
+            break
+        else:
+            stream.read(kind.subset)
+            text = bytearray()
+            missing += _read_text(stream, kind, stream.read(char_count_bits(mode, version)), text)
+            separated = product_data and mode == Mode.ALPHANUMERIC
+            result.extend(_with_separators(text) if separated else text)
+    return bytes(result), series, unknown, missing
+
+
+def _with_separators(text: bytearray) -&gt; bytes:
+    &#34;&#34;&#34;
+    Alphanumeric product data with the separator of its fields, which is written as a percent sign.
+    A percent sign that belongs to the text is written twice.
+    &#34;&#34;&#34;
+    return b&#39;%&#39;.join(part.replace(b&#39;%&#39;, b&#39;\x1D&#39;) for part in text.split(b&#39;%%&#39;))
+
+
+def _decode_industry(stream: _BitStream, result: bytearray) -&gt; None:
+    &#34;&#34;&#34;
+    The industry that defines the format of product data: two digits, or the code of a letter plus
+    100.
+    &#34;&#34;&#34;
+    value = stream.read(8)
+    result.extend(B&#39;%02d&#39; % value if value &lt; 100 else bytes((value - 100,)))
+
+
+class _Kind(NamedTuple):
+    &#34;&#34;&#34;
+    A kind of text. Its characters are written in groups, where a group of `k` characters is a
+    number of `bits[k - 1]` bits. The characters of a group are given by `text`, which has no result
+    if the number is out of range. Before the count of the characters, `subset` bits name a set of
+    characters; where there are such bits, only one set is defined.
+    &#34;&#34;&#34;
+    bits: tuple[int, ...]
+    text: Callable[[int, int], bytes | None]
+    subset: int = 0
+
+
+def _digits(number: int, count: int) -&gt; bytes | None:
+    return B&#39;%0*d&#39; % (count, number) if number &lt; 10 ** count else None
+
+
+def _letters(number: int, count: int) -&gt; bytes | None:
+    base = len(ALPHANUMERIC_CHARSET)
+    if number &gt;= base ** count:
+        return None
+    return bytes(ALPHANUMERIC_CHARSET[k] for k in divmod(number, base)[-count:])
+
+
+def _byte(number: int, count: int) -&gt; bytes:
+    return bytes((number,))
+
+
+def _kanji(number: int, count: int) -&gt; bytes:
+    &#34;&#34;&#34;
+    A Japanese character as Shift JIS.
+    &#34;&#34;&#34;
+    high, low = divmod(number, 0xC0)
+    return bytes((high + (0x81 if high &lt; 0x1F else 0xC1), low + 0x40))
+
+
+def _hanzi(number: int, count: int) -&gt; bytes | None:
+    &#34;&#34;&#34;
+    A Chinese character as GB2312.
+    &#34;&#34;&#34;
+    high, low = divmod(number, 0x60)
+    if low &gt;= 94:
+        return None
+    return bytes((high + (0xA1 if high &lt; 0x0A else 0xA6), low + 0xA1))
+
+
+_KINDS: dict[int, _Kind] = {
+    Mode.NUMERIC      : _Kind((4, 7, 10), _digits),
+    Mode.ALPHANUMERIC : _Kind((6, 11), _letters),
+    Mode.BYTE         : _Kind((8,), _byte),
+    Mode.KANJI        : _Kind((13,), _kanji),
+    Mode.HANZI        : _Kind((13,), _hanzi, 4),
+}
+
+
+def _read_text(stream: _BitStream, kind: _Kind, count: int, text: bytearray) -&gt; int:
+    &#34;&#34;&#34;
+    Reads this many characters and returns how many of them are missing from the text: those of
+    groups whose number is out of range, and those that the data ends before. A group that the data
+    ends within uses up the bits that are left, so that they are not read as anything else.
+    &#34;&#34;&#34;
+    missing = 0
+    while count &gt; 0:
+        size = min(count, len(kind.bits))
+        bits = kind.bits[size - 1]
+        if stream.remaining &lt; bits:
+            stream.read(bits)
+            return missing + count
+        count -= size
+        if (group := kind.text(stream.read(bits), size)) is None:
+            missing += size
+        else:
+            text.extend(group)
+    return missing
+
+
+def _decode_eci(stream: _BitStream) -&gt; None:
+    first = stream.read(8)
+    if first &amp; 0x80 == 0:
+        pass
+    elif first &amp; 0xC0 == 0x80:
+        stream.read(8)
+    elif first &amp; 0xE0 == 0xC0:
+        stream.read(16)
+
+
+def decode(grid: bytes, size: int) -&gt; Code | None:
+    &#34;&#34;&#34;
+    The code with these modules, given as one byte per module, row by row, where every value but
+    zero is a dark module. It may be seen in a mirror. If the grid is not a code or holds nothing,
+    there is no result.
+    &#34;&#34;&#34;
+    version = size_version(size)
+    order = _reading_order(size)
+    rows = [grid[k:k + size] for k in range(0, len(grid), size)]
+    for upright in (rows, [grid[k::size] for k in range(size)]):
+        modules = b&#39;&#39;.join(upright)
+        try:
+            level, mask = _format_info(modules, size)
+            bits = bits_of(order.pick(modules)) ^ _mask_bits(size, mask)
+            data = _corrected(bits.to_bytes(len(order.places) // 8, &#39;big&#39;), version, level)
+        except ValueError:
+            continue
+        payload, series, unknown, missing = _parse_bitstream(data, version)
+        if payload or unknown is not None or missing:
+            shown = [[module &gt; 0 for module in row] for row in upright]
+            return Code(payload, shown, series, unknown, missing)
+    return None</code></pre>
+</details>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="refinery.lib.qr.decode.bits_of"><code class="name flex">
+<span>def <span class="ident">bits_of</span></span>(<span>modules)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>A number with one binary digit for each module, which is 1 if the module is dark.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/65277e651b7a1afbbf6a10085da646397c852e6e/refinery/lib/qr/decode.py#L52-L56" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def bits_of(modules: Iterable[int]) -&gt; int:
+    &#34;&#34;&#34;
+    A number with one binary digit for each module, which is 1 if the module is dark.
+    &#34;&#34;&#34;
+    return int(bytes(modules).translate(_BINARY_DIGITS), 2)</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.qr.decode.decode"><code class="name flex">
+<span>def <span class="ident">decode</span></span>(<span>grid, size)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The code with these modules, given as one byte per module, row by row, where every value but
+zero is a dark module. It may be seen in a mirror. If the grid is not a code or holds nothing,
+there is no result.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/65277e651b7a1afbbf6a10085da646397c852e6e/refinery/lib/qr/decode.py#L280-L301" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def decode(grid: bytes, size: int) -&gt; Code | None:
+    &#34;&#34;&#34;
+    The code with these modules, given as one byte per module, row by row, where every value but
+    zero is a dark module. It may be seen in a mirror. If the grid is not a code or holds nothing,
+    there is no result.
+    &#34;&#34;&#34;
+    version = size_version(size)
+    order = _reading_order(size)
+    rows = [grid[k:k + size] for k in range(0, len(grid), size)]
+    for upright in (rows, [grid[k::size] for k in range(size)]):
+        modules = b&#39;&#39;.join(upright)
+        try:
+            level, mask = _format_info(modules, size)
+            bits = bits_of(order.pick(modules)) ^ _mask_bits(size, mask)
+            data = _corrected(bits.to_bytes(len(order.places) // 8, &#39;big&#39;), version, level)
+        except ValueError:
+            continue
+        payload, series, unknown, missing = _parse_bitstream(data, version)
+        if payload or unknown is not None or missing:
+            shown = [[module &gt; 0 for module in row] for row in upright]
+            return Code(payload, shown, series, unknown, missing)
+    return None</code></pre>
+</details>
+</dd>
+</dl>
+</section>
+<section>
+<h2 class="section-title" id="header-classes">Classes</h2>
+<dl>
+<dt id="refinery.lib.qr.decode.Series"><code class="flex name class">
+<span>class <span class="ident">Series</span></span>
+<span>(</span><span>part, parts, identifier)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>The place of a code among the codes of a series that hold one message together. The first code
+is <code>part</code> 1, and all codes of a series have the same <code>identifier</code>.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/65277e651b7a1afbbf6a10085da646397c852e6e/refinery/lib/qr/decode.py#L27-L34" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Series(NamedTuple):
+    &#34;&#34;&#34;
+    The place of a code among the codes of a series that hold one message together. The first code
+    is `part` 1, and all codes of a series have the same `identifier`.
+    &#34;&#34;&#34;
+    part: int
+    parts: int
+    identifier: int</code></pre>
+</details>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>builtins.tuple</li>
+</ul>
+<h3>Instance variables</h3>
+<dl>
+<dt id="refinery.lib.qr.decode.Series.part"><code class="name">var <span class="ident">part</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 0</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/65277e651b7a1afbbf6a10085da646397c852e6e/refinery/lib/qr/decode.py#L27-L34" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Series(NamedTuple):
+    &#34;&#34;&#34;
+    The place of a code among the codes of a series that hold one message together. The first code
+    is `part` 1, and all codes of a series have the same `identifier`.
+    &#34;&#34;&#34;
+    part: int
+    parts: int
+    identifier: int</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.qr.decode.Series.parts"><code class="name">var <span class="ident">parts</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 1</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/65277e651b7a1afbbf6a10085da646397c852e6e/refinery/lib/qr/decode.py#L27-L34" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Series(NamedTuple):
+    &#34;&#34;&#34;
+    The place of a code among the codes of a series that hold one message together. The first code
+    is `part` 1, and all codes of a series have the same `identifier`.
+    &#34;&#34;&#34;
+    part: int
+    parts: int
+    identifier: int</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.qr.decode.Series.identifier"><code class="name">var <span class="ident">identifier</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 2</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/65277e651b7a1afbbf6a10085da646397c852e6e/refinery/lib/qr/decode.py#L27-L34" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Series(NamedTuple):
+    &#34;&#34;&#34;
+    The place of a code among the codes of a series that hold one message together. The first code
+    is `part` 1, and all codes of a series have the same `identifier`.
+    &#34;&#34;&#34;
+    part: int
+    parts: int
+    identifier: int</code></pre>
+</details>
+</dd>
+</dl>
+</dd>
+<dt id="refinery.lib.qr.decode.Code"><code class="flex name class">
+<span>class <span class="ident">Code</span></span>
+<span>(</span><span>payload, modules, series=None, unknown=None, missing=0)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>A decoded code. The modules are given row by row, dark ones as <code>True</code>. For a code that is one of
+a series, <code>series</code> is its place in it. If the code holds text of an unknown kind, then <code>unknown</code>
+is the number of that kind, and <code>payload</code> is the text before it. <code>missing</code> is the number of
+characters that the code announces but <code>payload</code> lacks, because their numbers are out of range
+or the data ends before them.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/65277e651b7a1afbbf6a10085da646397c852e6e/refinery/lib/qr/decode.py#L37-L49" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Code(NamedTuple):
+    &#34;&#34;&#34;
+    A decoded code. The modules are given row by row, dark ones as `True`. For a code that is one of
+    a series, `series` is its place in it. If the code holds text of an unknown kind, then `unknown`
+    is the number of that kind, and `payload` is the text before it. `missing` is the number of
+    characters that the code announces but `payload` lacks, because their numbers are out of range
+    or the data ends before them.
+    &#34;&#34;&#34;
+    payload: bytes
+    modules: list[list[bool]]
+    series: Series | None = None
+    unknown: int | None = None
+    missing: int = 0</code></pre>
+</details>
+<h3>Ancestors</h3>
+<ul class="hlist">
+<li>builtins.tuple</li>
+</ul>
+<h3>Instance variables</h3>
+<dl>
+<dt id="refinery.lib.qr.decode.Code.payload"><code class="name">var <span class="ident">payload</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 0</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/65277e651b7a1afbbf6a10085da646397c852e6e/refinery/lib/qr/decode.py#L37-L49" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Code(NamedTuple):
+    &#34;&#34;&#34;
+    A decoded code. The modules are given row by row, dark ones as `True`. For a code that is one of
+    a series, `series` is its place in it. If the code holds text of an unknown kind, then `unknown`
+    is the number of that kind, and `payload` is the text before it. `missing` is the number of
+    characters that the code announces but `payload` lacks, because their numbers are out of range
+    or the data ends before them.
+    &#34;&#34;&#34;
+    payload: bytes
+    modules: list[list[bool]]
+    series: Series | None = None
+    unknown: int | None = None
+    missing: int = 0</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.qr.decode.Code.modules"><code class="name">var <span class="ident">modules</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 1</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/65277e651b7a1afbbf6a10085da646397c852e6e/refinery/lib/qr/decode.py#L37-L49" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Code(NamedTuple):
+    &#34;&#34;&#34;
+    A decoded code. The modules are given row by row, dark ones as `True`. For a code that is one of
+    a series, `series` is its place in it. If the code holds text of an unknown kind, then `unknown`
+    is the number of that kind, and `payload` is the text before it. `missing` is the number of
+    characters that the code announces but `payload` lacks, because their numbers are out of range
+    or the data ends before them.
+    &#34;&#34;&#34;
+    payload: bytes
+    modules: list[list[bool]]
+    series: Series | None = None
+    unknown: int | None = None
+    missing: int = 0</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.qr.decode.Code.series"><code class="name">var <span class="ident">series</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 2</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/65277e651b7a1afbbf6a10085da646397c852e6e/refinery/lib/qr/decode.py#L37-L49" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Code(NamedTuple):
+    &#34;&#34;&#34;
+    A decoded code. The modules are given row by row, dark ones as `True`. For a code that is one of
+    a series, `series` is its place in it. If the code holds text of an unknown kind, then `unknown`
+    is the number of that kind, and `payload` is the text before it. `missing` is the number of
+    characters that the code announces but `payload` lacks, because their numbers are out of range
+    or the data ends before them.
+    &#34;&#34;&#34;
+    payload: bytes
+    modules: list[list[bool]]
+    series: Series | None = None
+    unknown: int | None = None
+    missing: int = 0</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.qr.decode.Code.unknown"><code class="name">var <span class="ident">unknown</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 3</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/65277e651b7a1afbbf6a10085da646397c852e6e/refinery/lib/qr/decode.py#L37-L49" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Code(NamedTuple):
+    &#34;&#34;&#34;
+    A decoded code. The modules are given row by row, dark ones as `True`. For a code that is one of
+    a series, `series` is its place in it. If the code holds text of an unknown kind, then `unknown`
+    is the number of that kind, and `payload` is the text before it. `missing` is the number of
+    characters that the code announces but `payload` lacks, because their numbers are out of range
+    or the data ends before them.
+    &#34;&#34;&#34;
+    payload: bytes
+    modules: list[list[bool]]
+    series: Series | None = None
+    unknown: int | None = None
+    missing: int = 0</code></pre>
+</details>
+</dd>
+<dt id="refinery.lib.qr.decode.Code.missing"><code class="name">var <span class="ident">missing</span></code></dt>
+<dd>
+<section class="desc"><p>Alias for field number 4</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/65277e651b7a1afbbf6a10085da646397c852e6e/refinery/lib/qr/decode.py#L37-L49" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">class Code(NamedTuple):
+    &#34;&#34;&#34;
+    A decoded code. The modules are given row by row, dark ones as `True`. For a code that is one of
+    a series, `series` is its place in it. If the code holds text of an unknown kind, then `unknown`
+    is the number of that kind, and `payload` is the text before it. `missing` is the number of
+    characters that the code announces but `payload` lacks, because their numbers are out of range
+    or the data ends before them.
+    &#34;&#34;&#34;
+    payload: bytes
+    modules: list[list[bool]]
+    series: Series | None = None
+    unknown: int | None = None
+    missing: int = 0</code></pre>
+</details>
+</dd>
+</dl>
+</dd>
+</dl>
+</section>
+</article>
+<nav id="sidebar">
+<h1>Index</h1>
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="refinery.lib.qr" href="index.html">refinery.lib.qr</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="">
+<li><code><a title="refinery.lib.qr.decode.bits_of" href="#refinery.lib.qr.decode.bits_of">bits_of</a></code></li>
+<li><code><a title="refinery.lib.qr.decode.decode" href="#refinery.lib.qr.decode.decode">decode</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-classes">Classes</a></h3>
+<ul>
+<li>
+<h4><code><a title="refinery.lib.qr.decode.Series" href="#refinery.lib.qr.decode.Series">Series</a></code></h4>
+</li>
+<li>
+<h4><code><a title="refinery.lib.qr.decode.Code" href="#refinery.lib.qr.decode.Code">Code</a></code></h4>
+</li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+<script>
+hljs.configure({languages: []})
+hljs.initHighlightingOnLoad()
+</script>
+</body>
+</html>

@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
+<meta name="generator" content="pdoc 0.11.6" />
+<title>the refinery.lib.qr.reader documentation</title>
+<meta name="description" content="On a Mission to Refine Binaries" />
+<link href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/styles/tomorrow-night-bright.min.css" rel="stylesheet">
+<style>.flex{display:flex !important}body{background-color:#0D0D0D;color:#EEEEEE;font-size:16pt}@font-face{font-family:"FixedSysEx";src:local('Fixedsys Excelsior 3.01-L2'),local('Fixedsys Excelsior 3.01'),local('FixedSysEx'),url(../../FixedSysEx.ttf) format('truetype')}code,pre,body,html{font-family:FixedSysEx,monospace}b,strong{font-weight:normal}#content{padding:20px}#sidebar{padding:1vw;overflow:hidden}.http-server-breadcrumbs{font-size:130%;margin:0 0 15px 0}#footer{font-size:.75em;padding:5px 30px;border-top:1px solid #EEEEEE;text-align:right}#footer p{margin:0 0 0 1em;display:inline-block}#footer p:last-child{margin-right:30px}h1,h2,h3,h4,h5{font-weight:300}hr{display:none}h1{font-size:2.5em;line-height:1.1em}h2{font-size:1.75em;margin:1em 0 .50em 0}h3{font-size:1.4em;margin:25px 0 10px 0}h4{margin:0;font-size:105%}a{color:#EE8080;text-decoration:none;transition:color .3s ease-in-out}a:hover{color:#EEEEEE}// .title code{font-weight:bold}h2[id^="header-"]{margin-top:2em}.ident{color:#BB4040}pre code{background:#000000;display:block;padding:1px 0px 4px 0px;line-height:100%}code{background:#000000;padding:1px 0px;overflow-wrap:break-word}h1 code{background:transparent}pre{background:#000000;border:0;border-top:1px solid #EEEEEE;border-bottom:1px solid #EEEEEE;margin:1em 0;padding:1ex;overflow-x:auto}#http-server-module-list{display:flex;flex-flow:column}#http-server-module-list div{display:flex}#http-server-module-list dt{min-width:10%}#http-server-module-list p{margin-top:0}.toc ul,#index{list-style-type:none;margin:0;padding:0}#index code{background:transparent}#index ul{list-style-type:square;padding:0}// #index h4{font-weight:bold}#index h4 + ul{margin-bottom:.6em}dl{margin-bottom:2em}dl dl:last-child{margin-bottom:4em}dd{margin:0 0 1em 10px}#header-classes + dl > dd{margin-bottom:3em}dd dd{margin-left:2em}dd p{margin:10px 0}.name{background:#000000;padding:5px 10px;display:inline-block;min-width:40%}.name:hover{background:#0D0D0D}.name > span:first-child{white-space:nowrap}.name.class > span:nth-child(2){margin-left:.4em}.inherited{color:#EEEEEE;border-left:5px solid #EEEEEE;padding-left:1em}.inheritance em{font-style:normal}.desc h2{font-weight:400;font-size:1.25em}.desc h3{font-size:1em}.desc dt code{background:inherit}.source summary,.git-link-div{color:#666;text-align:right;font-weight:400;font-size:.8em;text-transform:uppercase}.source summary > *{white-space:nowrap;cursor:pointer}.git-link{color:inherit;margin-left:1em}.source pre{max-height:500px;overflow:auto;margin:0}.source pre code{overflow:visible}.hlist{list-style:none}.hlist li{display:inline}.hlist li:after{content:',\2002'}.hlist li:last-child:after{content:none}.hlist .hlist{display:inline;padding-left:1ch}img{max-width:100%}.admonition{padding:.1em .5em;margin-bottom:1em}.admonition.note,.admonition.info,.admonition.todo,.admonition.versionadded,.admonition.important,.admonition.tip,.admonition.hint{background:#054000}.admonition.warning,.admonition.versionchanged,.admonition.deprecated{background:#998800}.admonition.error,.admonition.danger,.admonition.caution{background:#300000}</style>
+<style media="screen and (min-width: 700px)">@media screen and (min-width:700px){#sidebar{width:30%}#content{width:70%;max-width:100ch;padding:1vw}main{display:flex;flex-direction:row;justify-content:flex-end}.toc ul ul,#index ul{padding-left:1.5em}.toc > ul > li{margin-top:.5em}}</style>
+<style media="print">@media print{#sidebar h1{page-break-before:always}.source{display:none}}@media print{*{background:transparent !important;color:#000 !important;box-shadow:none !important;text-shadow:none !important}a[href]:after{content:" (" attr(href) ")";font-size:90%}a[href][title]:after{content:none}abbr[title]:after{content:" (" attr(title) ")"}.ir a:after,a[href^="javascript:"]:after,a[href^="#"]:after{content:""}pre,blockquote{border:1px solid #EEEEEE;page-break-inside:avoid}thead{display:table-header-group}tr,img{page-break-inside:avoid}img{max-width:100% !important}@page{margin:0.5cm}p,h2,h3{orphans:3;widows:3}h1,h2,h3,h4,h5,h6{page-break-after:avoid}}</style>
+</head>
+<body>
+<main>
+<article id="content">
+<header>
+<h1 class="title">Module <code>refinery.lib.qr.reader</code></h1>
+</header>
+<section id="section-intro">
+<p>Reads the codes in a picture. The other modules of this package offer guesses where a code may lie,
+and the decoder judges each of them: a wrong guess fails its error correction. This module is the
+only one that knows in which order guesses are made, how many, and which codes were decoded.</p>
+<p>The following rules keep one kind of guess from getting in the way of another:</p>
+<ul>
+<li>Every kind of guess has its own limit, and it is made for all candidates before a more costly kind
+is made for any.</li>
+<li>A decoded code rules out its own three finders, but not the area that it covers: a code may lie
+inside of another one. In that area, only the cheapest kind of guess is made.</li>
+<li>The search goes on while there is a finder that no decoded code explains, or no finder at all.</li>
+<li>Only a grid that was not a code is remembered, so that two copies of one code are both read.</li>
+</ul>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/65277e651b7a1afbbf6a10085da646397c852e6e/refinery/lib/qr/reader.py#L1-L490" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">&#34;&#34;&#34;
+Reads the codes in a picture. The other modules of this package offer guesses where a code may lie,
+and the decoder judges each of them: a wrong guess fails its error correction. This module is the
+only one that knows in which order guesses are made, how many, and which codes were decoded.
+
+The following rules keep one kind of guess from getting in the way of another:
+
+- Every kind of guess has its own limit, and it is made for all candidates before a more costly kind
+  is made for any.
+- A decoded code rules out its own three finders, but not the area that it covers: a code may lie
+  inside of another one. In that area, only the cheapest kind of guess is made.
+- The search goes on while there is a finder that no decoded code explains, or no finder at all.
+- Only a grid that was not a code is remembered, so that two copies of one code are both read.
+&#34;&#34;&#34;
+from __future__ import annotations
+
+import enum
+import functools
+import math
+
+from bisect import bisect_left, bisect_right
+from typing import TYPE_CHECKING, Callable, Iterable, NamedTuple
+
+from refinery.lib.qr.binarize import (
+    binarize,
+    binarize_by_small_areas,
+    enlarged,
+    in_blocks,
+    shades_of,
+    smoothed,
+)
+from refinery.lib.qr.decode import Code, decode
+from refinery.lib.qr.finders import (
+    CLEAR_SUPPORT,
+    STRONG_SUPPORT,
+    Crossing,
+    Finder,
+    FinderSearch,
+    crossings,
+)
+from refinery.lib.qr.grouping import Corners, groups, implied_groups
+from refinery.lib.qr.placement import (
+    Placement,
+    Warp,
+    agreement,
+    can_warp,
+    fitted,
+    placements,
+    with_repeated_edges,
+)
+
+if TYPE_CHECKING:
+    from PIL.Image import Image
+
+_WEAK_FINDERS = 24
+&#34;&#34;&#34;
+How many finders are combined that only rows or only columns speak for.
+&#34;&#34;&#34;
+
+_SLANTED_FINDERS = 96
+&#34;&#34;&#34;
+How many slanted finders are combined.
+&#34;&#34;&#34;
+
+_LEAST_AGREEMENT = 0.6
+&#34;&#34;&#34;
+The share of the modules that every code has which a grid must have right to be decoded.
+&#34;&#34;&#34;
+
+_GOOD_AGREEMENT = 0.75
+&#34;&#34;&#34;
+The share of the modules that every code has which a placement must have right before its modules
+are read by shade.
+&#34;&#34;&#34;
+
+_FIT_AGREEMENT = 0.7
+&#34;&#34;&#34;
+The share of the modules that every code has which a placement must have right to be moved.
+&#34;&#34;&#34;
+
+_WORTHY = 2
+&#34;&#34;&#34;
+How many placements of the same three finders are worth the costly kinds of guesses.
+&#34;&#34;&#34;
+
+_GROUPS = 20000
+&#34;&#34;&#34;
+How many groups of three finders in a row may fail before a kind of guess is given up.
+&#34;&#34;&#34;
+
+_FINDER_REACH = 40
+&#34;&#34;&#34;
+How far apart along one axis, in pixels, two places may be that are the same finder.
+&#34;&#34;&#34;
+
+_WARP_COST = 1000
+&#34;&#34;&#34;
+What looking for one alignment pattern costs, in modules read.
+&#34;&#34;&#34;
+
+_FIT_COST = 8_333
+&#34;&#34;&#34;
+What a fit costs, in modules read.
+&#34;&#34;&#34;
+
+_Grays = tuple[&#39;Image&#39;, &#39;Image&#39;]
+&#34;&#34;&#34;
+A picture in shades of grey and its negative.
+&#34;&#34;&#34;
+
+
+class _Guess(enum.Enum):
+    &#34;&#34;&#34;
+    The kinds of guesses, from the cheapest to the most costly.
+    &#34;&#34;&#34;
+    PLAIN = enum.auto()
+    &#34;&#34;&#34;
+    The code is seen from the front, or its last alignment pattern shows how it is tilted.
+    &#34;&#34;&#34;
+    TILTED = enum.auto()
+    &#34;&#34;&#34;
+    The sizes of the finders show how the code is tilted.
+    &#34;&#34;&#34;
+    UNTIMED = enum.auto()
+    &#34;&#34;&#34;
+    The timing patterns are damaged, but the finders are clear and show how large the code is.
+    &#34;&#34;&#34;
+    SHADED = enum.auto()
+    &#34;&#34;&#34;
+    Modules are read by their shade.
+    &#34;&#34;&#34;
+    WARPED = enum.auto()
+    &#34;&#34;&#34;
+    All alignment patterns show how the paper is bent.
+    &#34;&#34;&#34;
+    FITTED = enum.auto()
+    &#34;&#34;&#34;
+    The finders and the last corner are moved until the modules that every code has show best.
+    &#34;&#34;&#34;
+
+    @property
+    def limit(self) -&gt; int:
+        &#34;&#34;&#34;
+        How many modules may be read without success before this kind of guess is given up.
+        &#34;&#34;&#34;
+        return 1_000_000 if self is _Guess.PLAIN else 500_000
+
+
+class _Candidate(NamedTuple):
+    corners: Corners
+    places: list[Placement]
+
+
+class _Progress:
+    &#34;&#34;&#34;
+    What was decoded in a picture and what was tried, shared by all readings of the picture. How
+    much more may be tried is counted anew for each of its backgrounds.
+    &#34;&#34;&#34;
+    def __init__(self):
+        self.codes: list[Code] = []
+        self.failed: set[int] = set()
+        self.left: dict[_Guess, int] = {}
+        self._places: list[Placement] = []
+        self._finders: list[Finder] = []
+
+    def add(self, code: Code, place: Placement):
+        self.codes.append(code)
+        self._places.append(place)
+        self._finders.extend(place.corners)
+        self._finders.sort()
+
+    def used(self, x: float, y: float) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether this is a finder of a decoded code.
+        &#34;&#34;&#34;
+        finders = self._finders
+        first = bisect_left(finders, (x - _FINDER_REACH,))
+        for k in range(first, bisect_right(finders, (x + _FINDER_REACH,))):
+            finder = finders[k]
+            if math.hypot(finder.x - x, finder.y - y) &lt; 3 * finder.module:
+                return True
+        return False
+
+    def covered(self, x: float, y: float) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether this place lies on a decoded code.
+        &#34;&#34;&#34;
+        return any(place.covers(x, y) for place in self._places)
+
+    def explained(self, x: float, y: float) -&gt; bool:
+        return self.used(x, y) or self.covered(x, y)
+
+
+class _Reading:
+    &#34;&#34;&#34;
+    The codes of one colour in one dark/light picture: dark ones on light ground, or, if `light` is
+    set, light ones on dark ground, for which `gray` is the negative. Each pixel of the dark/light
+    picture stands for a block that is `side` pixels wide.
+    &#34;&#34;&#34;
+
+    def __init__(
+        self,
+        gray: Image,
+        dark: Image,
+        rows: list[Crossing],
+        columns: list[Crossing],
+        light: bool,
+        progress: _Progress,
+        side: int = 1,
+    ):
+        self._gray = gray
+        self._picture = dark
+        self._side = side
+        self._light = light
+        self._progress = progress
+        self._search = FinderSearch(
+            gray,
+            [row.scaled(side) for row in rows],
+            [column.scaled(side) for column in columns],
+        )
+        self._known: set[int] = set()
+        self._finders = self._search.finders(self._search.crossed, progress.used)
+
+    @functools.cached_property
+    def _dark(self) -&gt; Image:
+        &#34;&#34;&#34;
+        This is 255 where the picture has the colour of the dark modules.
+        &#34;&#34;&#34;
+        from PIL import ImageOps
+        dark = enlarged(self._picture, self._side, self._gray.size)
+        return ImageOps.invert(dark) if self._light else dark
+
+    @functools.cached_property
+    def _shades(self) -&gt; Image:
+        return with_repeated_edges(self._gray)
+
+    def shows_finder(self) -&gt; bool:
+        return self._search.any_finder(lambda x, y: False)
+
+    def unexplained(self) -&gt; bool:
+        &#34;&#34;&#34;
+        Whether there is a finder that belongs to none of the decoded codes.
+        &#34;&#34;&#34;
+        explained = self._progress.explained
+        if any(not explained(finder.x, finder.y) for finder in self._finders):
+            return True
+        return self._search.any_finder(explained)
+
+    def read(self):
+        &#34;&#34;&#34;
+        Reads codes from finders that rows and columns cross, and from two of these and a third that
+        they imply.
+        &#34;&#34;&#34;
+        used, explained = self._progress.used, self._progress.explained
+        self._read(groups([finder for finder in self._finders if not used(finder.x, finder.y)]))
+        if left := [finder for finder in self._finders if not explained(finder.x, finder.y)]:
+            self._read(implied_groups(self._gray, left))
+
+    def read_slanted(self):
+        search, explained = self._search, self._progress.explained
+        self._read_best(lambda: search.finders(search.slanted, explained, _SLANTED_FINDERS), skewed=True)
+
+    def read_weak(self):
+        search, explained = self._search, self._progress.explained
+        self._read_best(lambda: search.finders(search.all, explained, _WEAK_FINDERS))
+
+    def _read_best(self, best: Callable[[], list[Finder]], skewed: bool = False):
+        &#34;&#34;&#34;
+        Reads codes from a limited number of finders that no code explains, and then from the next
+        ones for as long as there was a code among them.
+        &#34;&#34;&#34;
+        codes = self._progress.codes
+        count = -1
+        while count &lt; len(codes):
+            count = len(codes)
+            self._read(groups(best(), skewed))
+
+    def _read(self, candidates: Iterable[Corners]):
+        &#34;&#34;&#34;
+        Makes all kinds of guesses. After the plain ones, the candidates for which no placement was
+        found come first: they cost next to nothing unless the code is tilted, while codes that are
+        too damaged to be read, but have a placement, could use up every limit.
+        &#34;&#34;&#34;
+        work = []
+        for corners in candidates:
+            key = hash(tuple(round(value, 1) for x, y, module, *_ in corners for value in (x, y, module)))
+            if key not in self._known:
+                self._known.add(key)
+                work.append(_Candidate(corners, []))
+        self._progress.left[_Guess.PLAIN] = _Guess.PLAIN.limit
+        work = self._try(_Guess.PLAIN, self._plain, work)
+        work.sort(key=lambda candidate: len(candidate.places) &gt; 0)
+        for guess, attempt in (
+            (_Guess.TILTED, self._tilted),
+            (_Guess.UNTIMED, self._untimed),
+            (_Guess.SHADED, self._shaded),
+            (_Guess.WARPED, self._warped),
+            (_Guess.FITTED, self._fitted),
+        ):
+            work = self._try(guess, attempt, work)
+
+    def _try(
+        self,
+        guess: _Guess,
+        attempt: Callable[[_Candidate], bool],
+        candidates: list[_Candidate],
+    ) -&gt; list[_Candidate]:
+        &#34;&#34;&#34;
+        Makes one kind of guess for all candidates and returns those that are left for the next
+        kind. A decoded code renews the limit. Once the limit is used up, the remaining candidates
+        are left for the next kind as well, unless not even a plain guess was made for them.
+        &#34;&#34;&#34;
+        progress = self._progress
+        skip = progress.used if guess is _Guess.PLAIN else progress.explained
+        remaining = []
+        tries = 0
+        for candidate in candidates:
+            if any(skip(finder.x, finder.y) for finder in candidate.corners):
+                continue
+            if progress.left[guess] &gt; 0 and tries &lt;= _GROUPS:
+                if attempt(candidate):
+                    progress.left[guess] = guess.limit
+                    tries = 0
+                    continue
+                tries += 1
+            elif guess is _Guess.PLAIN:
+                break
+            remaining.append(candidate)
+        return remaining
+
+    def _decodes(self, guess: _Guess, place: Placement, grid: bytes) -&gt; bool:
+        progress = self._progress
+        progress.left[guess] -= len(grid)
+        share = agreement(grid, place.size)
+        place.best_agreement = max(place.best_agreement, share)
+        if share &lt; _LEAST_AGREEMENT or (key := hash(grid)) in progress.failed:
+            return False
+        if (code := decode(grid, place.size)) is None:
+            progress.failed.add(key)
+            return False
+        progress.add(code, place)
+        return True
+
+    def _any_decodes(self, guess: _Guess, places: Iterable[Placement]) -&gt; bool:
+        return any(self._decodes(guess, place, place.sampled(self._dark)) for place in places)
+
+    def _plain(self, candidate: _Candidate) -&gt; bool:
+        candidate.places.extend(placements(self._dark, candidate.corners))
+        return self._any_decodes(_Guess.PLAIN, candidate.places)
+
+    def _tilted(self, candidate: _Candidate) -&gt; bool:
+        tilted = placements(self._dark, candidate.corners, tilted=True)
+        candidate.places.extend(tilted)
+        return self._any_decodes(_Guess.TILTED, tilted)
+
+    def _untimed(self, candidate: _Candidate) -&gt; bool:
+        &#34;&#34;&#34;
+        Most of these placements are wrong, so they are not kept for the more costly kinds of
+        guesses.
+        &#34;&#34;&#34;
+        if any(finder.support &lt;= CLEAR_SUPPORT for finder in candidate.corners):
+            return False
+        timed = {place.size for place in candidate.places}
+        return self._any_decodes(_Guess.UNTIMED, (
+            place for tilted in (False, True)
+            for place in placements(self._dark, candidate.corners, tilted, timed=False)
+            if place.size not in timed
+        ))
+
+    def _shaded(self, candidate: _Candidate) -&gt; bool:
+        likely = [
+            place for place in self._worthy(candidate)
+            if place.best_agreement &gt;= _GOOD_AGREEMENT
+        ]
+        return any(
+            self._decodes(_Guess.SHADED, place, place.shaded(self._shades, sharpen))
+            for sharpen in (False, True)
+            for place in likely
+        )
+
+    def _warped(self, candidate: _Candidate) -&gt; bool:
+        guess = _Guess.WARPED
+        left = self._progress.left
+        for place in self._worthy(candidate):
+            if left[guess] &lt;= 0:
+                break
+            if not can_warp(place):
+                continue
+            warp = Warp(self._dark, place)
+            left[guess] -= _WARP_COST * warp.searched
+            if warp.found * 2 &lt; warp.wanted:
+                continue
+            if self._decodes(guess, place, warp.sampled(self._dark)):
+                return True
+            if any(self._decodes(guess, place, warp.shaded(self._shades, sharpen)) for sharpen in (False, True)):
+                return True
+        return False
+
+    def _fitted(self, candidate: _Candidate) -&gt; bool:
+        guess = _Guess.FITTED
+        left = self._progress.left
+        for place in candidate.places:
+            if left[guess] &lt;= 0:
+                break
+            if place.best_agreement &lt; _FIT_AGREEMENT:
+                continue
+            left[guess] -= _FIT_COST
+            if (better := fitted(self._dark, place)) is None:
+                continue
+            if self._decodes(guess, better, better.sampled(self._dark)):
+                return True
+        return False
+
+    @staticmethod
+    def _worthy(candidate: _Candidate) -&gt; list[Placement]:
+        return sorted(candidate.places, key=lambda place: -place.best_agreement)[:_WORTHY]
+
+
+def _transposed(image: Image) -&gt; Image:
+    from PIL.Image import Transpose
+    return image.transpose(Transpose.TRANSPOSE)
+
+
+def _read_dark_and_light(
+    grays: _Grays,
+    dark: Image,
+    progress: _Progress,
+    side: int = 1,
+    least: float = STRONG_SUPPORT,
+) -&gt; list[_Reading]:
+    &#34;&#34;&#34;
+    Reads the dark and the light codes of a dark/light picture. Patterns that less than this share
+    of the lines cross cleanly are of use only to those kinds of evidence that are costly.
+    &#34;&#34;&#34;
+    rows = crossings(dark, least=least)
+    columns = crossings(_transposed(dark), turned=True, least=least)
+    readings = []
+    for light in (False, True):
+        reading = _Reading(grays[light], dark, rows[light], columns[light], light, progress, side)
+        reading.read()
+        readings.append(reading)
+    return readings
+
+
+def _read_picture(gray: Image, progress: _Progress):
+    &#34;&#34;&#34;
+    Reads a picture with two thresholds, because a dim code beside a bright one may show with only
+    one of them. It is also read in blocks, because a code with noise or gaps in it may show only
+    there. The next steps are taken until every finder belongs to a decoded code. With no more than
+    two shades, no code is dim, and the second threshold is one of these steps: it can still detach
+    a code from a background that has the colour of its dark modules.
+    &#34;&#34;&#34;
+    from PIL import ImageOps
+    progress.left.update((guess, guess.limit) for guess in _Guess)
+    grays = gray, ImageOps.invert(gray)
+    dark = binarize(gray)
+    readings = _read_dark_and_light(grays, dark, progress, least=0.0)
+    if not (two_shades := gray.getcolors(2) is not None):
+        _read_dark_and_light(grays, binarize_by_small_areas(gray), progress)
+    for side, blocks in in_blocks(dark):
+        _read_dark_and_light(grays, blocks, progress, side)
+
+    def done() -&gt; bool:
+        return (
+            any(reading.shows_finder() for reading in readings)
+            and not any(reading.unexplained() for reading in readings)
+        )
+
+    if done():
+        return
+    _read_dark_and_light(grays, smoothed(dark), progress)
+    if two_shades and not done():
+        _read_dark_and_light(grays, binarize_by_small_areas(gray), progress)
+    for step in (_Reading.read_slanted, _Reading.read_weak):
+        if done():
+            return
+        for reading in readings:
+            step(reading)
+
+
+def codes(image: Image) -&gt; list[Code]:
+    &#34;&#34;&#34;
+    All codes in a picture in the order in which they are found.
+    &#34;&#34;&#34;
+    if 0 in image.size:
+        return []
+    progress = _Progress()
+    for gray in shades_of(image):
+        _read_picture(gray, progress)
+    return progress.codes</code></pre>
+</details>
+</section>
+<section>
+</section>
+<section>
+</section>
+<section>
+<h2 class="section-title" id="header-functions">Functions</h2>
+<dl>
+<dt id="refinery.lib.qr.reader.codes"><code class="name flex">
+<span>def <span class="ident">codes</span></span>(<span>image)</span>
+</code></dt>
+<dd>
+<section class="desc"><p>All codes in a picture in the order in which they are found.</p></section>
+<details class="source">
+<summary>
+<span>Expand source code</span>
+<a href="https://github.com/binref/refinery/blob/65277e651b7a1afbbf6a10085da646397c852e6e/refinery/lib/qr/reader.py#L481-L490" class="git-link">Browse git</a>
+</summary>
+<pre><code class="python">def codes(image: Image) -&gt; list[Code]:
+    &#34;&#34;&#34;
+    All codes in a picture in the order in which they are found.
+    &#34;&#34;&#34;
+    if 0 in image.size:
+        return []
+    progress = _Progress()
+    for gray in shades_of(image):
+        _read_picture(gray, progress)
+    return progress.codes</code></pre>
+</details>
+</dd>
+</dl>
+</section>
+<section>
+</section>
+</article>
+<nav id="sidebar">
+<h1>Index</h1>
+<div class="toc">
+<ul></ul>
+</div>
+<ul id="index">
+<li><h3>Super-module</h3>
+<ul>
+<li><code><a title="refinery.lib.qr" href="index.html">refinery.lib.qr</a></code></li>
+</ul>
+</li>
+<li><h3><a href="#header-functions">Functions</a></h3>
+<ul class="">
+<li><code><a title="refinery.lib.qr.reader.codes" href="#refinery.lib.qr.reader.codes">codes</a></code></li>
+</ul>
+</li>
+</ul>
+</nav>
+</main>
+<footer id="footer">
+<p>Generated by <a href="https://pdoc3.github.io/pdoc"><cite>pdoc</cite> 0.11.6</a>.</p>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/highlight.min.js"></script>
+<script>
+hljs.configure({languages: []})
+hljs.initHighlightingOnLoad()
+</script>
+</body>
+</html>
